@@ -22,7 +22,7 @@
 
 const KV_NAMESPACE = 'cpeweb'
 const LEGACY_KV_NAMESPACES = ['cpe_network_dashboard_web']
-const EDGE_BUILD = '2026-11-20.2'
+const EDGE_BUILD = '2026-12-16.1'
 const STATUS_INTERVAL_MS = 5 * 60 * 1000
 const STATUS_IDS = ['website', 'health', 'releases', 'android', 'windows', 'macos']
 const STATUS_PREFIX = 'status_v1'
@@ -3375,9 +3375,23 @@ async function handleAnalyticsBaseline(request) {
 // Status measurements are written only by the authenticated external collector.
 // Daily aggregates and one day of raw samples share a bounded KV snapshot.
 async function statusRead(kv, key) {
-  const text = await kv.get(key, { type: 'text' })
-  if (text === null || text === undefined || text === '') return null
-  return JSON.parse(typeof text === 'string' ? text : await text.text())
+  // Only an explicit miss on the first read permits creating a new snapshot.
+  // A failed read followed by a missing replica must never reset the history.
+  for (const type of ['text', 'stream']) {
+    try {
+      const value = await kv.get(key, { type })
+      if (value == null && type === 'text') return null
+      if (value == null || value === '') throw new Error('Missing snapshot on retry')
+      const text = typeof value === 'string' ? value : await new Response(value).text()
+      const state = JSON.parse(text)
+      if (!state?.days || Array.isArray(state.days) || typeof state.days !== 'object' ||
+          !Array.isArray(state.history) || !Array.isArray(state.recentSlots))
+        throw new SyntaxError('Invalid snapshot')
+      return state
+    } catch (error) {
+      if (type === 'stream') throw new Error(error instanceof SyntaxError ? 'snapshot_format' : 'snapshot_read')
+    }
+  }
 }
 
 function statusAggregate(samples) {
@@ -3752,8 +3766,9 @@ async function handleStatusSummary(request) {
     const data = await readStatusSummary(edgeKv(), days)
     if (!bypassCache) runtime.statusCache = { days, at: Date.now(), data }
     return json(data)
-  } catch {
-    return json({ ok: false, error: 'Status storage unavailable' }, 503)
+  } catch (error) {
+    const code = ['snapshot_read', 'snapshot_format'].includes(error.message) ? error.message : 'summary_failed'
+    return json({ ok: false, error: 'Status storage unavailable', code }, 503)
   }
 }
 
