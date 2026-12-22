@@ -3,8 +3,9 @@ import { computed, type Ref } from 'vue'
 import FilmArtwork from './FilmArtwork.vue'
 import ShowcaseCue from './ShowcaseCue.vue'
 import { usesCompactHandset, type SceneId } from './film'
-import { radioCarriers, showcaseCarrier } from './data'
+import { carrierReadings, showcaseCarrier } from './data'
 import { beats } from './tour'
+import { ease, span } from './quality'
 import { handsetLockNr } from '@/data/radioPreview'
 import SiteIcon from '../SiteIcon.vue'
 
@@ -17,7 +18,13 @@ const props = defineProps<{
 }>()
 const frame = computed(() => props.playhead.value)
 const opening = computed(() => props.scene === 'connect')
+const focusReadings = carrierReadings.filter(({ metric }) => metric !== 'RSRQ')
 const carrier = computed(() => showcaseCarrier(frame.value))
+const readingOffset = computed(() =>
+  frame.value < beats.carrierChange
+    ? 0
+    : 1 - ease(span(frame.value, beats.carrierChange, beats.carrierChange + 0.08))
+)
 const lockStep = computed(() => {
   if (frame.value >= beats.androidReadback) return `设备回读：辅小区 ${handsetLockNr.band}`
   if (frame.value >= beats.androidApply) return '正在回读设备配置…'
@@ -63,19 +70,21 @@ const artworkLabel = computed(() => {
       :progress="frame"
     />
     <figcaption v-if="opening" class="showcase-opening-caption">
-      <span v-if="compact" class="showcase-carrier-caption">
-        <span
-          v-for="item in radioCarriers"
-          :key="item.type"
-          :data-source="item.type"
-          :data-active="item.type === carrier.type"
-        >
+      <span
+        v-if="compact"
+        class="showcase-carrier-caption"
+        :data-source="carrier.type"
+        :style="{ '--reading-offset': readingOffset }"
+      >
+        <span>
+          <span>{{ carrier.type === 'P' ? '主载波' : '辅载波' }}</span>
+          <b>{{ carrier.values[0] }}</b>
+        </span>
+        <span v-for="item in focusReadings" :key="item.metric">
+          <span>{{ item.metric }}</span>
           <b
-            ><span class="carrier-role">{{ item.type === 'P' ? '主' : '辅' }} </span
-            >{{ item.values[0] }}</b
+            >{{ item.values[carrier.type === 'P' ? 0 : 1] }} <small>{{ item.unit }}</small></b
           >
-          <span class="sr-only">RSRP</span>
-          {{ item.rf[0] }}&nbsp;dBm
         </span>
       </span>
       <span class="showcase-version"

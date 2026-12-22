@@ -197,6 +197,11 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
       <section
         v-if="panels"
         class="cell-comparison"
+        :style="{
+          '--result': comparison,
+          '--weakest': span(Math.min(...strengths), rsrpScale.min, rsrpScale.max),
+          '--strongest': span(strengths[best]!, rsrpScale.min, rsrpScale.max),
+        }"
         :data-pci="radioNeighbors[currentNeighbor]!.pci"
       >
         <header>
@@ -223,12 +228,16 @@ const readingFill = computed(() => 0.36 + 0.64 * span(props.progress, 0.06, 0.38
           >
             <b>{{ cell.pci }}</b>
             <div>
-              <i aria-hidden="true"></i><strong>{{ cell.rsrp }}</strong>
+              <i aria-hidden="true"
+                ><span v-if="index === best && spread" class="comparison-span"
+                  >{{ spread }} dB</span
+                ></i
+              ><strong>{{ cell.rsrp }}</strong>
             </div>
             <span>{{ cell.rsrq }}</span>
           </li>
         </ul>
-        <p class="comparison-result" :style="{ '--result': comparison }">
+        <p class="comparison-result">
           <SiteIcon name="signal" :size="20" />
           <span
             >PCI {{ radioNeighbors[best]!.pci }} 的 RSRP 最高，强弱相差 <b>{{ spread }} dB</b></span

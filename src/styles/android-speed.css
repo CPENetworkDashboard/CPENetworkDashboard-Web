@@ -168,9 +168,19 @@
 }
 .pm-speed-times {
   margin-inline-start: calc(4ch + 8px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  white-space: nowrap;
+}
+.pm-speed-times span:nth-child(2) {
+  text-align: center;
+}
+.pm-speed-times span:last-child {
+  text-align: end;
 }
 .pm-speed-plot {
   position: relative;
+  container: speed-plot / inline-size;
   overflow: hidden;
   border: 1px solid var(--speed-border);
   border-radius: 11px;
@@ -223,6 +233,11 @@
   place-items: center;
   color: var(--speed-secondary);
   font-size: 0.75rem;
+}
+@container speed-plot (width < 225px) {
+  .pm-speed-plot .speed-sample {
+    r: 1.6px;
+  }
 }
 .pm-speed-card dl,
 .speed-summary {

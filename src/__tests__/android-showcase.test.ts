@@ -285,7 +285,11 @@ describe('product presentation', () => {
     visibility(opening.element, 1)
     await tick(openingFrames(beats.carrierMenu + 0.05))
     expect(opening.find('.rs-carrier-menu').exists()).toBe(false)
+    const readings = () => opening.findAll('.showcase-carrier-caption b').map((b) => b.text())
+    expect(readings()).toEqual(['N41', '-75 dBm', '16 dB'])
     await tick(65)
+    expect(readings()).toEqual(['N79', '-87 dBm', '21 dB'])
+    expect(page.find('.reel-power').exists()).toBe(false)
     expect(opening.attributes('data-held')).toBe('true')
     expect(opening.get('.rs-cell').attributes('data-carrier')).toBe('NR SCC1')
 
@@ -295,6 +299,7 @@ describe('product presentation', () => {
     expect(page.attributes('data-compact')).toBe('false')
     expect(opening.get('.android-handset').element).toBe(phone)
     expect(opening.get('.hero-cell').text()).toContain('N79')
+    expect(page.find('.reel-power').exists()).toBe(true)
     expect(opening.attributes('data-held')).toBe('true')
   })
 
@@ -418,6 +423,13 @@ describe('product presentation', () => {
     expect(mid).toHaveLength(4)
     expect(mid.every((width) => width > 5 && width < 295)).toBe(true)
     expect(mid.slice(0, 2)).toEqual(mid.slice(2))
+    for (const plot of speed.findAll('.pm-speed-plot')) {
+      const samples = plot.findAll('.speed-sample')
+      expect(samples.length).toBeGreaterThan(0)
+      for (const point of samples) {
+        expect(parseFloat(point.attributes('cx')!) * 3).toBeLessThan(mid[0]!)
+      }
+    }
     expect(
       speed.findAll('.speed-trace-head').map((point) => {
         const x = point.attributes('cx')!
@@ -430,6 +442,9 @@ describe('product presentation', () => {
 
     await tick(65)
     expect(widths()).toEqual([300, 300, 300, 300])
+    for (const plot of speed.findAll('.pm-speed-plot')) {
+      expect(plot.findAll('.speed-cursor-layer circle')).toHaveLength(30)
+    }
     expect(speed.findAll('.pm-speed-headline strong').map((rate) => rate.text())).toEqual([
       '508',
       '84.2',

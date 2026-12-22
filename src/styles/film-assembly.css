@@ -48,6 +48,9 @@
     0 24px 36px -17px #172d4c78,
     inset 0 0 0 1px #e2edff27;
 }
+.showcase-preview[data-held='true'] .showcase-hero-art:not([data-tilted]) .hero-panel {
+  transform: translateY(-50%);
+}
 .hero-panels {
   --spacing: min(24cqw, 21.15cqh + 7cqw, 242px);
   /* Half the fitted screen: 36% of the stage, 94% high at 9:20, capped at 297px. */
@@ -454,9 +457,49 @@
   gap: 1rem;
 }
 .cell-comparison li i {
+  position: relative;
+  container: power-bar / inline-size;
   background: var(--story-inset);
   height: 0.5rem;
   border-radius: 1rem;
+}
+.comparison-span {
+  display: none;
+}
+@container power-bar (width >= 16rem) {
+  .comparison-span {
+    position: absolute;
+    left: calc(100% * var(--weakest));
+    width: calc(100% * (var(--strongest) - var(--weakest)));
+    bottom: calc(100% + 4px);
+    display: flex;
+    justify-content: center;
+    padding-bottom: 3px;
+    border-bottom: 1px solid;
+    color: var(--carrier-secondary);
+    font-size: var(--site-meta-size);
+    font-style: normal;
+    font-weight: 605;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: var(--result);
+    transform: translateY(calc(4px * (1 - var(--result))));
+  }
+  .comparison-span::before,
+  .comparison-span::after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    height: 5px;
+    width: 1px;
+    background: currentColor;
+  }
+  .comparison-span::before {
+    left: 0;
+  }
+  .comparison-span::after {
+    right: 0;
+  }
 }
 .cell-comparison li i::after {
   content: '';
@@ -725,8 +768,8 @@
   color: var(--speed-accent);
 }
 .film-assembly .pm-speed-plot line {
-  opacity: 0.22;
-  stroke-width: 1;
+  opacity: 0.32;
+  stroke-width: 1.3;
 }
 .film-assembly .pm-speed-plot .speed-cursor {
   stroke: currentColor;

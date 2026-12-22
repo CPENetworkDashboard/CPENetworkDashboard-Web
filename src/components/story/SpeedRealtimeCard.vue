@@ -69,6 +69,13 @@ const curve = computed(() => {
   return path
 })
 const latest = computed(() => points.value[points.value.length - 1])
+// Only complete samples behind the cursor belong on the trace.
+const sampleCount = computed(() =>
+  story.value
+    ? Math.ceil(clamp(props.traceProgress ?? 0) * (points.value.length - 1))
+    : points.value.length
+)
+const samplesShown = computed(() => points.value.slice(0, sampleCount.value))
 const traceHead = computed(() => {
   if (props.traceProgress === null || props.traceProgress === 0 || points.value.length < 2)
     return null
@@ -135,14 +142,6 @@ const axis = (value: number) => {
             />
             <line v-for="p in points" :key="p.x" :x1="p.x" :x2="p.x" :y1="p.y" y2="92" />
             <path v-if="points.length > 1" class="speed-curve" :d="curve" />
-            <template v-for="(p, index) in points" :key="p.x">
-              <circle
-                v-if="!story || (handset && index < points.length - 1)"
-                :cx="p.x"
-                :cy="p.y"
-                r="2.2"
-              />
-            </template>
           </g>
           <path
             v-if="traceHead && !handset"
@@ -150,9 +149,20 @@ const axis = (value: number) => {
             :d="`M${traceHead.x} ${traceHead.y} V92`"
           />
         </svg>
-        <!-- Plot coordinates scale independently. Keep the end marker in CSS pixels. -->
-        <svg v-if="traceHead" class="speed-cursor-layer" aria-hidden="true">
+        <!-- Plot coordinates scale independently. Keep all markers in CSS pixels. -->
+        <svg class="speed-cursor-layer" aria-hidden="true">
+          <g v-memo="[samplesShown]">
+            <circle
+              v-for="p in samplesShown"
+              :key="p.x"
+              class="speed-sample"
+              :cx="p.x / 3 + '%'"
+              :cy="p.y + '%'"
+              r="2.2"
+            />
+          </g>
           <circle
+            v-if="traceHead"
             class="speed-trace-head"
             :cx="`${traceHead.x / 3}%`"
             :cy="`${traceHead.y}%`"
@@ -163,7 +173,7 @@ const axis = (value: number) => {
       </div>
     </div>
     <div class="pm-speed-times" aria-hidden="true">
-      <span>−30 秒</span><span v-if="handset || !story">−15 秒</span><span>现在</span>
+      <span>−30 秒</span><span>−15 秒</span><span>现在</span>
     </div>
     <dl>
       <div>

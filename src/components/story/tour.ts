@@ -147,6 +147,8 @@ export function assemblyFrame(scene: SceneId, progress: number) {
     ...(scene === 'lock'
       ? {
           ...lockFeedback(beats.androidApply, beats.androidReadback),
+          '--lte-enter': easeBoth(0.015, 0.19),
+          '--nr-enter': easeBoth(0.08, beats.androidRole),
           '--role-position': easeBoth(beats.androidRole - 0.04, beats.androidRole + 0.04),
           '--band-contact': accent(
             beats.androidBand - 0.05,

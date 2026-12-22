@@ -69,6 +69,7 @@ const camera = computed(() => assemblyFrame(props.scene, props.progress))
   <ProductExplorer
     v-else-if="scene === 'desktop-connect' || scene === 'desktop-lock' || scene === 'desktop-test'"
     class="film-desktop-assembly"
+    :summary="compact && overview"
     :data-building="scene === 'desktop-connect' && progress < beats.desktopAssembled"
     :style="camera"
     :scene

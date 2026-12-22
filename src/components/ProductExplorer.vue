@@ -19,7 +19,7 @@ import {
 } from '@/data/desktopPreview'
 import '@/styles/desktop-reel.css'
 
-const props = defineProps<{ scene: DesktopScene; progress: number }>()
+const props = defineProps<{ scene: DesktopScene; progress: number; summary?: boolean }>()
 const frame = computed(() => clamp(props.progress))
 const selected = computed(() => frame.value >= beats.desktopBand)
 const writing = computed(
@@ -93,7 +93,7 @@ const descriptions: Record<DesktopScene, string> = {
     :data-scene="scene"
     :data-held="frame === 1"
     role="img"
-    :aria-label="descriptions[scene]"
+    :aria-label="summary ? '桌面连接看板：连接情况、当前小区和射频质量。' : descriptions[scene]"
   >
     <div class="reel-window" aria-hidden="true" :style="{ '--refresh-focus': pulse }">
       <FilmTrace />
@@ -168,12 +168,13 @@ const descriptions: Record<DesktopScene, string> = {
               <DesktopTiles class="reel-rf" title="射频质量" :metrics="desktopRadio" />
             </div>
             <DesktopTiles
+              v-if="!summary"
               class="reel-power"
               title="当前功率"
               :metrics="desktopPower"
               :columns="6"
             />
-            <section class="reel-pane reel-link">
+            <section v-if="!summary" class="reel-pane reel-link">
               <header class="reel-pane-heading"><strong>下行 / 上行链路</strong></header>
               <div class="reel-pair">
                 <span>下行链路 <b>256QAM</b> <span>MCS 24</span></span>
@@ -263,26 +264,30 @@ const descriptions: Record<DesktopScene, string> = {
               </div>
               <div class="reel-chart">
                 <strong>Ping 延迟采样</strong
-                ><span>{{ pingSamples }} / {{ desktopPings.length }}</span
-                ><svg viewBox="0 0 500 100" preserveAspectRatio="none">
-                  <defs>
-                    <clipPath :id="pingClip">
-                      <rect :width="pingDraw.width" height="100" />
-                    </clipPath>
-                  </defs>
-                  <path class="reel-guides" d="M0 17H500 M0 51H500 M0 85H500" />
-                  <path class="reel-trace" :d="pingPath" :clip-path="'url(#' + pingClip + ')'" />
-                  <circle
-                    v-for="({ x, y }, index) in visiblePing"
-                    :key="x"
-                    class="reel-chart-point"
-                    :data-latest="index === visiblePing.length - 1"
-                    :opacity="index === visiblePing.length - 1 ? pingDraw.pointIn : 1"
-                    :cx="x"
-                    :cy="y"
-                    r="2.8"
-                  />
-                </svg>
+                ><span>{{ pingSamples }} / {{ desktopPings.length }}</span>
+                <div class="reel-plot">
+                  <svg viewBox="0 0 500 100" preserveAspectRatio="none">
+                    <defs>
+                      <clipPath :id="pingClip">
+                        <rect :width="pingDraw.width" height="100" />
+                      </clipPath>
+                    </defs>
+                    <path class="reel-guides" d="M0 17H500 M0 51H500 M0 85H500" />
+                    <path class="reel-trace" :d="pingPath" :clip-path="'url(#' + pingClip + ')'" />
+                  </svg>
+                  <svg class="reel-point-layer">
+                    <circle
+                      v-for="({ x, y }, index) in visiblePing"
+                      :key="x"
+                      class="reel-chart-point"
+                      :data-latest="index === visiblePing.length - 1"
+                      :opacity="index === visiblePing.length - 1 ? pingDraw.pointIn : 1"
+                      :cx="x / 5 + '%'"
+                      :cy="y + '%'"
+                      :r="index === visiblePing.length - 1 ? 3.6 : 2.8"
+                    />
+                  </svg>
+                </div>
               </div>
               <DesktopTiles :metrics="pingResults" :columns="6" />
             </section>

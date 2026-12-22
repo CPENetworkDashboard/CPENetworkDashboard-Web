@@ -132,8 +132,11 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
         if (heroRect && heroArt) {
           const distance = viewportTop - heroRect.top
           const travel = span(distance, 8, (heroRunway ?? 0) + Math.max(160, usable * 0.5))
-          if (setProgress(heroArt, '--camera-travel', travel * travel * (3 - 2 * travel)))
+          const camera = travel * travel * (3 - 2 * travel)
+          if (setProgress(heroArt, '--camera-travel', camera)) {
+            heroArt.toggleAttribute('data-tilted', camera >= 0.0005)
             wiresDirty = true
+          }
         }
         if (next !== active) {
           previous = undefined
@@ -234,6 +237,7 @@ export function useShowcaseMotion(root: Ref<HTMLElement | null>) {
     active = undefined
     heroVisible = false
     heroArt?.style.removeProperty('--camera-travel')
+    heroArt?.removeAttribute('data-tilted')
     for (const surface of surfaces.keys()) surface.style.removeProperty('--arrival')
     if (!reduced.value) observe()
     geometryChanged()

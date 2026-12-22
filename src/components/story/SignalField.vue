@@ -11,7 +11,7 @@ function draw() {
   if (!width || !height) return
   const scale = Math.min(window.devicePixelRatio || 1, 2, 3200 / width)
   const narrow = width < 680
-  const lines = narrow ? 18 : 34
+  const lines = narrow ? 26 : 40
   field.value.querySelectorAll('canvas').forEach((canvas, layer) => {
     const context = canvas.getContext('2d')
     if (!context) return
@@ -28,30 +28,32 @@ function draw() {
     ink.addColorStop(0.9, color)
     ink.addColorStop(1, color + '00')
     context.strokeStyle = ink
-    // Fan two ribbons out from the antenna. Compress the near edge to catch the light.
-    const reach = narrow ? 0.68 : 1
+    // Project a folded sheet of field lines. A bright rim turns toward the viewer
+    // at each crest; the two families cross behind the screen, never over its text.
+    const y = (v: number) => height * (0.5 + (v - 0.5) * (narrow ? 0.86 : 1))
     for (let i = 0; i < lines; i++) {
-      const t = 1 - Math.cos((i / (lines - 1)) * Math.PI * 0.5)
-      context.lineWidth = i === 0 ? 1.5 : 0.85
-      context.globalAlpha = (layer ? 0.38 : 0.48) * (1 - 0.87 * t)
-      const y = (value: number) => (0.5 + (value - 0.5) * reach) * height
+      const t = i / (lines - 1)
+      const bend = t * t * (3 - 2 * t)
+      const rim = i === 0 || i === lines - 1
+      context.lineWidth = rim ? 1.45 : 0.85
+      context.globalAlpha = rim ? 0.68 : 0.18 + 0.26 * Math.sin(t * Math.PI)
       context.beginPath()
-      context.moveTo(0, y(0.47 + 0.36 * t))
+      context.moveTo(0, y(0.43 + 0.22 * bend))
       context.bezierCurveTo(
-        width * 0.16,
-        y(1.18 - 0.56 * t),
-        width * 0.32,
-        y(0.86 + 0.22 * t),
+        width * 0.14,
+        y(1.16 - 0.38 * bend),
+        width * (0.2 + 0.12 * t),
+        y(0.98 - 0.53 * bend),
         width * 0.5,
-        y(0.46 + 0.07 * t)
+        y(0.49 + 0.08 * bend)
       )
       context.bezierCurveTo(
-        width * 0.68,
-        y(0.06 - 0.08 * t),
-        width * 0.82,
-        y(0.09 + 0.71 * t),
+        width * (0.68 + 0.08 * t),
+        y(0.02 + 0.59 * bend),
+        width * 0.84,
+        y(-0.15 + 0.43 * bend),
         width,
-        y(0.59 - 0.44 * t)
+        y(0.6 - 0.28 * bend)
       )
       context.stroke()
     }

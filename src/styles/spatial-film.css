@@ -101,6 +101,31 @@
   }
 }
 
+/* Open the two band lists from their shared spine. On the phone they stack vertically. */
+@media (prefers-reduced-motion: no-preference) {
+  .showcase[data-reduced='false'] .rs-band-group {
+    --fold: calc(1 - var(--lte-enter, 1));
+    transform-origin: 50% 0;
+    transform: perspective(850px) translateY(calc(12px * var(--fold)))
+      rotateX(calc(-24deg * var(--fold)));
+    opacity: calc(1 - 0.52 * var(--fold));
+  }
+  .showcase[data-reduced='false'] .rs-band-group + .rs-band-group {
+    --fold: calc(1 - var(--nr-enter, 1));
+  }
+  @container assembly (width >= 380px) and (width >= 26rem) {
+    .showcase[data-reduced='false'] .film-assembly .rs-band-group {
+      --turn: -1;
+      transform-origin: right center;
+      transform: perspective(1050px) rotateY(calc(42deg * var(--turn) * var(--fold)));
+    }
+    .showcase[data-reduced='false'] .film-assembly .rs-band-group + .rs-band-group {
+      --turn: 1;
+      transform-origin: left center;
+    }
+  }
+}
+
 /* The assembled window is also the resting layout. Only separate its panes during entry. */
 @media (prefers-reduced-motion: no-preference) {
   .showcase[data-reduced='false'] .film-desktop-assembly[data-building='true'] .reel-window {
