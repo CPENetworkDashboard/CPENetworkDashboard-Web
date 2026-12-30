@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, type Ref } from 'vue'
 import FilmArtwork from './FilmArtwork.vue'
-import ShowcaseCue from './ShowcaseCue.vue'
+import { guide, guideFrame } from './guide'
+import '@/styles/guided-tour.css'
 import { usesCompactHandset, type SceneId } from './film'
-import { carrierReadings, showcaseCarrier } from './data'
+import { showcaseCarrier } from './data'
 import { beats } from './tour'
-import { ease, span } from './quality'
+
 import { handsetLockNr } from '@/data/radioPreview'
 import SiteIcon from '../SiteIcon.vue'
 
@@ -17,26 +18,21 @@ const props = defineProps<{
   overview?: boolean
 }>()
 const frame = computed(() => props.playhead.value)
+const shot = computed(() => guideFrame(props.scene, frame.value))
 const opening = computed(() => props.scene === 'connect')
-const focusReadings = carrierReadings.filter(({ metric }) => metric !== 'RSRQ')
 const carrier = computed(() => showcaseCarrier(frame.value))
-const readingOffset = computed(() =>
-  frame.value < beats.carrierChange
-    ? 0
-    : 1 - ease(span(frame.value, beats.carrierChange, beats.carrierChange + 0.08))
-)
 const lockStep = computed(() => {
-  if (frame.value >= beats.androidReadback) return `设备回读：辅小区 ${handsetLockNr.band}`
+  if (frame.value >= beats.androidReadback) return '设备回读：N28·P / ' + handsetLockNr.band + '·S'
   if (frame.value >= beats.androidApply) return '正在回读设备配置…'
   if (frame.value >= beats.androidBand) return `已选择 ${handsetLockNr.band}`
   if (frame.value >= beats.androidRole) return '选择辅小区频段'
-  return '主辅小区频段'
+  return frame.value < beats.debugDetail ? '调试 · 网络设置' : '主+辅 (P+S)'
 })
 const android = computed(() => !opening.value && !props.scene.startsWith('desktop-'))
-const handsetOnly = computed(() => props.compact && usesCompactHandset(props.scene))
+const handsetOnly = computed(() => props.compact && usesCompactHandset(props.scene, props.overview))
 const artworkLabel = computed(() => {
   if (opening.value)
-    return 'Android 连接页在主载波和辅载波之间切换。频段、当前小区和射频读数随载波更新。'
+    return 'Android 连接页显示实时速率和两条载波。查看 N79 小区详情并设为当前展示，射频读数随之更新。'
   if (handsetOnly.value) return props.caption + '示例'
   return undefined
 })
@@ -48,6 +44,8 @@ const artworkLabel = computed(() => {
     :class="{ 'showcase-preview-hero': opening }"
     :data-preview="scene"
     :data-held="frame === 1"
+    :data-focus="shot.visible ? shot.item.key : undefined"
+    :style="{ '--zoom': shot.lift.toFixed(4), '--phase': shot.phase.toFixed(4) }"
   >
     <div
       :class="{
@@ -63,30 +61,36 @@ const artworkLabel = computed(() => {
     >
       <FilmArtwork :scene :progress="frame" :compact :overview />
     </div>
-    <ShowcaseCue
-      v-if="!compact"
-      :class="{ 'sr-only': opening || overview }"
-      :scene
-      :progress="frame"
-    />
+    <div class="guide-strip" :class="{ 'guide-opening': opening }" aria-label="功能讲解">
+      <ol role="list" class="guide-track">
+        <li
+          v-for="(item, i) in guide[scene]"
+          :key="item.key"
+          :aria-current="shot.visible && i === shot.index ? 'step' : undefined"
+          :data-past="frame === 1 || i < shot.index"
+        >
+          <span class="sr-only">{{ item.label }}：{{ item.hint }}</span>
+        </li>
+      </ol>
+      <div class="guide-copy" aria-hidden="true">
+        <div
+          v-for="(item, i) in guide[scene]"
+          :key="item.key"
+          :class="{ 'guide-current': frame < 1 && shot.index === i }"
+        >
+          <strong>{{ item.label }}</strong
+          ><span>{{ item.hint }}</span>
+        </div>
+        <div class="guide-summary" :class="{ 'guide-current': frame === 1 }">
+          <strong>{{ opening ? '连接看板' : caption }}</strong
+          ><span v-if="opening"
+            >{{ carrier.values[0] }} · RSRP {{ carrier.rf[0] }} dBm · SINR
+            {{ carrier.rf[2] }} dB</span
+          ><span v-else>示例数据</span>
+        </div>
+      </div>
+    </div>
     <figcaption v-if="opening" class="showcase-opening-caption">
-      <span
-        v-if="compact"
-        class="showcase-carrier-caption"
-        :data-source="carrier.type"
-        :style="{ '--reading-offset': readingOffset }"
-      >
-        <span>
-          <span>{{ carrier.type === 'P' ? '主载波' : '辅载波' }}</span>
-          <b>{{ carrier.values[0] }}</b>
-        </span>
-        <span v-for="item in focusReadings" :key="item.metric">
-          <span>{{ item.metric }}</span>
-          <b
-            >{{ item.values[carrier.type === 'P' ? 0 : 1] }} <small>{{ item.unit }}</small></b
-          >
-        </span>
-      </span>
       <span class="showcase-version"
         >Android <span translate="no">3.7.2-R-Beta</span> <span>预览 · 示例数据</span></span
       >
@@ -97,11 +101,6 @@ const artworkLabel = computed(() => {
         {{ lockStep }}
       </span>
       <span>示例数据</span>
-    </figcaption>
-    <figcaption v-else-if="compact" class="showcase-compact-caption">示例数据</figcaption>
-    <figcaption v-else>
-      <span>{{ caption }}</span
-      ><span>示例数据</span>
     </figcaption>
   </figure>
 </template>

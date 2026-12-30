@@ -11,8 +11,8 @@ export const chapters = [
     scene: 'links',
     platform: 'Android',
     label: '链路',
-    heading: '载波聚合与上下行链路',
-    copy: '先在载波聚合表里对照频段和带宽，再看主载波的发射功率、调制方式和调制编码方案（MCS）。',
+    heading: '连接小区与蜂窝参数',
+    copy: '在「连接小区」查看频段、带宽和 PCI。打开载波详情，选择「设为当前展示」，即可查看这条载波的射频质量与功率。',
     caption: '连接看板',
   },
   {
@@ -28,10 +28,10 @@ export const chapters = [
     scene: 'lock',
     platform: 'Android',
     label: '锁频',
-    heading: '为辅小区选择频段',
-    copy: '在支持频段角色的华为设备上，选择 Scell，指定仅供辅小区使用的频段。应用后回读设备配置，核对写入结果。可选频段由设备提供。',
-    compactCopy: '在支持此功能的设备上，选择 Scell 和频段，应用后回读配置。',
-    caption: 'Android 锁频段',
+    heading: '为频段指定角色',
+    copy: '在支持此功能的华为设备上，从「调试」进入「锁频段」。蓝色 ·P 可作主小区或辅小区，紫色 ·S 仅作辅小区。应用后回读设备配置。',
+    compactCopy: '从「调试」进入「锁频段」。·P 可作主小区或辅小区，·S 仅作辅小区。',
+    caption: '华为设备 · 锁频段示例',
   },
   {
     scene: 'tests',
@@ -46,7 +46,7 @@ export const chapters = [
     platform: 'Android',
     label: '测速',
     heading: '双向测速',
-    copy: '两条曲线显示最近 30 秒的速率变化。平均速率和流量按本次测试统计，上传按发送流量计算。',
+    copy: '在测速窗口对照下载与上传曲线，查看平均速率、峰值和已用流量。开启悬浮速率窗后，切到应用内其他页面也能看到速率。',
     compactCopy: '同时记录最近 30 秒的下载和上传速率。',
     caption: '下载与上传曲线',
   },
@@ -64,7 +64,7 @@ export const chapters = [
     platform: 'Android',
     label: '外观',
     heading: '界面风格',
-    copy: '长按连接页的小卡片，调整顺序和宽度，隐藏不常用的指标。还可以设置主题、壁纸和底部导航栏样式。',
+    copy: '在「界面风格」选择颜色模式、壁纸和底栏样式。调整模糊半径、亮度和饱和度，预览卡片在背景上的效果。',
     caption: 'Android 界面设置',
   },
   {
@@ -95,8 +95,12 @@ export const chapters = [
 ] as const
 export type SceneId = (typeof chapters)[number]['scene']
 
-export function usesCompactHandset(scene: SceneId) {
-  return scene === 'lock' || scene === 'settings'
+export function usesCompactHandset(scene: SceneId, overview = false) {
+  return (
+    scene === 'lock' ||
+    scene === 'settings' ||
+    (!overview && ['speed', 'neighbors', 'tests'].includes(scene))
+  )
 }
 
 /** Older shared product URLs still open the corresponding shot. */

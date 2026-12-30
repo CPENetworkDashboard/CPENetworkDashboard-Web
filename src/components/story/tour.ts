@@ -1,13 +1,15 @@
 import type { SceneId } from './film'
 import { ease, span } from './quality'
-import { mobileNetwork } from '@/data/radioPreview'
 
 export const beats = {
-  panelStart: 0.27,
-  panelFinish: 0.55,
-  desktopAssembled: 0.69,
-  carrierMenu: 0.47,
-  carrierChange: 0.67,
+  panelStart: 0.95,
+  panelFinish: 1,
+  desktopAssembled: 0.2,
+  carrierMenu: 0.42,
+  carrierChange: 0.535,
+  appearance: 0.16,
+  light: 0.245,
+  debugDetail: 0.22,
   androidRole: 0.29,
   androidBand: 0.5,
   androidApply: 0.68,
@@ -22,27 +24,35 @@ export const beats = {
 } as const
 
 const durations: Partial<Record<SceneId, number>> = {
-  connect: 4380,
-  links: 1950,
-  neighbors: 2100,
-  lock: 3350,
-  speed: 3060,
-  wifi: 3920,
-  'desktop-connect': 3040,
-  'desktop-lock': 3350,
-  'desktop-test': 2900,
+  connect: 19200,
+  links: 6900,
+  neighbors: 4800,
+  lock: 8900,
+  tests: 10800,
+  settings: 15800,
+  speed: 5400,
+  wifi: 5800,
+  'desktop-connect': 7800,
+  'desktop-lock': 5200,
+  'desktop-test': 6400,
 }
 
 export const sceneDuration = (scene: SceneId) => durations[scene] ?? 1750
 
 /** The outlines and the real interface advance on the same playhead as the demo. */
 export function assemblyFrame(scene: SceneId, progress: number) {
+  // The opening assembly has its own short beat, independent of the reading time.
+  const local =
+    scene === 'connect'
+      ? span(progress, 0, 0.136)
+      : scene === 'desktop-connect'
+        ? span(progress, 0, 0.28)
+        : progress
   const trace = (start: number, end: number) => span(progress, start, end)
   const arrive = (start: number, end: number) => ease(trace(start, end))
-  const easeBoth = (start: number, end: number) => {
-    const t = trace(start, end)
-    return t * t * (3 - 2 * t)
-  }
+  const smooth = (t: number) => t * t * (3 - 2 * t)
+  const easeBoth = (start: number, end: number) => smooth(trace(start, end))
+  const build = (start: number, end: number) => smooth(span(local, start, end))
   const ink = (start: number, end: number, fade: number) =>
     (0.44 + 0.56 * trace(start, end)) * (1 - trace(end, fade))
   const accent = (start: number, peak: number, end: number) =>
@@ -76,21 +86,22 @@ export function assemblyFrame(scene: SceneId, progress: number) {
     const radio = signal(0.027)
     return {
       ...layers,
-      // Rotate through the exploded view, then square up before the carrier menu opens.
-      '--assembly': easeBoth(0.04, 0.46),
-      '--first': easeBoth(beats.panelStart, 0.5),
-      '--second': easeBoth(0.32, beats.panelFinish),
-      '--glint': accent(0.24, 0.34, 0.46),
-      '--glint-position': easeBoth(0.24, 0.46),
-      '--shell-trace': trace(0, 0.24),
-      '--shell-ink': ink(0, 0.24, 0.46),
-      '--overview-in': easeBoth(0.035, 0.235),
-      '--cell-in': easeBoth(0.075, 0.275),
-      '--carrier-in': easeBoth(0.115, 0.315),
-      '--rf-in': easeBoth(0.155, 0.355),
-      '--power-in': easeBoth(0.195, 0.395),
-      '--dock-in': easeBoth(0.235, 0.435),
-      '--menu-in': arrive(beats.carrierMenu, beats.carrierMenu + 0.075),
+      '--assembly': build(0.04, 0.46),
+      '--first': easeBoth(beats.panelStart, 0.988),
+      '--second': easeBoth(0.96, beats.panelFinish),
+      '--glint': build(0.24, 0.34) * (1 - build(0.34, 0.46)),
+      '--glint-position': build(0.24, 0.46),
+      '--shell-trace': span(local, 0, 0.24),
+      '--shell-ink': 1 - build(0.24, 0.46),
+      '--overview-in': build(0.035, 0.235),
+      '--cell-in': build(0.075, 0.275),
+      '--carrier-in': build(0.115, 0.315),
+      '--rf-in': build(0.155, 0.355),
+      '--power-in': build(0.195, 0.395),
+      '--dock-in': build(0.235, 0.435),
+      '--menu-in':
+        arrive(beats.carrierMenu, beats.carrierMenu + 0.017) *
+        (1 - easeBoth(change - 0.016, change)),
       '--reading-ink': accent(change - 0.038, change, change + 0.085),
       '--reading-shift':
         progress < change
@@ -101,10 +112,10 @@ export function assemblyFrame(scene: SceneId, progress: number) {
       '--handoff': easeBoth(change - 0.035, change + 0.065),
       '--wave-front': arrive(change - 0.035, 1),
       '--wave-light': accent(change - 0.035, change + 0.055, 1),
-      '--cell-trace': trace(0.065, 0.27),
-      '--cell-ink': ink(0.065, 0.27, 0.425),
-      '--rf-trace': trace(0.16, 0.34),
-      '--rf-ink': ink(0.16, 0.34, 0.49),
+      '--cell-trace': span(local, 0.065, 0.27),
+      '--cell-ink': 1 - build(0.27, 0.425),
+      '--rf-trace': span(local, 0.16, 0.34),
+      '--rf-ink': 1 - build(0.34, 0.49),
       '--signal-run': cell.travel,
       '--signal-ink': cell.ink,
       '--signal-land': cell.land,
@@ -122,13 +133,13 @@ export function assemblyFrame(scene: SceneId, progress: number) {
       ...(scene === 'desktop-connect'
         ? {
             '--orbit': 1 - easeBoth(0.03, beats.desktopAssembled),
-            '--rail-in': easeBoth(0.04, 0.31),
-            '--header-in': easeBoth(0.09, 0.35),
-            '--connection-in': easeBoth(0.15, 0.41),
-            '--primary-in': easeBoth(0.21, 0.48),
-            '--quality-in': easeBoth(0.28, 0.55),
-            '--power-in': easeBoth(0.35, 0.62),
-            '--link-in': easeBoth(0.41, 0.68),
+            '--rail-in': build(0.04, 0.31),
+            '--header-in': build(0.09, 0.35),
+            '--connection-in': build(0.15, 0.41),
+            '--primary-in': build(0.21, 0.48),
+            '--quality-in': build(0.28, 0.55),
+            '--power-in': build(0.35, 0.62),
+            '--link-in': build(0.41, 0.68),
             '--radio-sampled': easeBoth(0.52, 0.84),
             '--power-sampled': easeBoth(0.64, 0.96),
           }
@@ -147,50 +158,21 @@ export function assemblyFrame(scene: SceneId, progress: number) {
     ...(scene === 'lock'
       ? {
           ...lockFeedback(beats.androidApply, beats.androidReadback),
-          '--lte-enter': easeBoth(0.015, 0.19),
-          '--nr-enter': easeBoth(0.08, beats.androidRole),
+          '--lte-enter': easeBoth(beats.debugDetail, 0.36),
+          '--nr-enter': easeBoth(0.26, 0.42),
           '--role-position': easeBoth(beats.androidRole - 0.04, beats.androidRole + 0.04),
           '--band-contact': accent(
             beats.androidBand - 0.05,
             beats.androidBand,
             beats.androidBand + 0.1
           ),
-          '--band-check': arrive(beats.androidBand, beats.androidBand + 0.09),
+          '--page-in': arrive(beats.debugDetail, beats.debugDetail + 0.12),
         }
       : {}),
     '--shell-trace': trace(0, 0.27),
+    ...(scene === 'settings'
+      ? { '--page-in': arrive(beats.appearance, beats.appearance + 0.03) }
+      : {}),
     '--shell-ink': ink(0, 0.27, 0.51),
   }
-}
-
-export const tourCues: Partial<Record<SceneId, readonly { at: number; text: string }[]>> = {
-  connect: [
-    { at: 0, text: '主载波 ' + mobileNetwork.primary.band },
-    { at: beats.carrierMenu, text: '选择载波' },
-    { at: beats.carrierChange, text: '辅载波 ' + mobileNetwork.secondary.band },
-  ],
-  lock: [
-    { at: 0, text: '主辅小区' },
-    { at: beats.androidRole, text: '选择辅小区' },
-    { at: beats.androidApply, text: '应用与回读' },
-  ],
-  speed: [
-    { at: 0, text: '测速记录' },
-    { at: beats.speedStart, text: '双向曲线' },
-    { at: beats.speedFinish, text: '速率与用量' },
-  ],
-  wifi: [
-    { at: 0, text: '2.4 GHz 信道' },
-    { at: 0.5, text: '5 GHz 信道' },
-  ],
-  'desktop-lock': [
-    { at: 0, text: '选择频段' },
-    { at: beats.desktopApply, text: '应用配置' },
-    { at: beats.desktopReadback, text: '设备回读' },
-  ],
-  'desktop-test': [
-    { at: 0, text: '目标与次数' },
-    { at: beats.pingFirst, text: '逐次采样' },
-    { at: beats.pingLast, text: '汇总结果' },
-  ],
 }

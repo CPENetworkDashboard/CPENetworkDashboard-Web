@@ -23,7 +23,7 @@ const props = defineProps<{
 }>()
 const carrier = computed(() => showcaseCarrier(props.progress))
 // Keep the full handset for actions where the controls themselves tell the story.
-const handsetOnly = computed(() => props.compact && usesCompactHandset(props.scene))
+const handsetOnly = computed(() => props.compact && usesCompactHandset(props.scene, props.overview))
 const handsetScene = computed(() => {
   if ((props.compact && !handsetOnly.value) || (props.overview && props.scene !== 'lock'))
     return null
@@ -31,7 +31,11 @@ const handsetScene = computed(() => {
     case 'neighbors':
       return { section: 'connect', title: undefined, light: false } as const
     case 'lock':
-      return { section: 'lock', title: undefined, light: false } as const
+      return {
+        section: 'lock',
+        title: props.progress < beats.debugDetail ? undefined : '锁频段',
+        light: false,
+      } as const
     case 'tests':
       return { section: 'test', title: undefined, light: false } as const
     case 'speed':
@@ -39,8 +43,8 @@ const handsetScene = computed(() => {
     case 'settings':
       return {
         section: 'settings',
-        title: props.progress >= 0.24 ? '界面风格' : undefined,
-        light: props.progress >= 0.56,
+        title: props.progress >= beats.appearance ? '界面风格' : undefined,
+        light: props.progress >= beats.light,
       } as const
     default:
       return null
@@ -55,12 +59,12 @@ const camera = computed(() => assemblyFrame(props.scene, props.progress))
     class="hero-assembly"
     :style="camera"
     :data-source="carrier.type"
-    :data-building="progress < beats.carrierMenu"
+    :data-building="progress < 0.065"
   >
     <SignalField />
     <HeroSignalWires v-if="!compact" />
     <div class="hero-device">
-      <AndroidHandset section="connect" shot="connect">
+      <AndroidHandset section="connect" shot="connect" light>
         <RadioScene scene="connect" :progress :compact />
       </AndroidHandset>
     </div>

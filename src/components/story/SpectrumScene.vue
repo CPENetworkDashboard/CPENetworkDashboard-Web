@@ -5,6 +5,7 @@ import { bands, plotWidth, signalY, wifiPlot } from '@/data/wifiSpectrum'
 import SpeedRealtimeCard, { formatSpeedNumber, SPEED_CHART_SECONDS } from './SpeedRealtimeCard.vue'
 import { span } from './quality'
 import { beats } from './tour'
+import SiteIcon from '../SiteIcon.vue'
 import '@/styles/spectrum-scene.css'
 
 const props = defineProps<{
@@ -67,9 +68,12 @@ const levels = [-40, -60, -80] as const
 <template>
   <div class="spectrum-scene" :data-scene="scene" :data-handset="handset || undefined">
     <div v-if="scene === 'speed'" class="sp-throughput" aria-label="最近 30 秒的双向测速示例">
-      <div v-if="handset" class="sp-status">
-        <span><i></i>双向中</span>
-      </div>
+      <template v-if="handset">
+        <header class="speed-modal-title">测速 <SiteIcon name="close" :size="20" /></header>
+        <div class="speed-summary-line">
+          <i></i>双向测速中 · {{ elapsed }} · 共 {{ sessionTraffic(second) }} <b>Mbps</b>
+        </div>
+      </template>
       <SpeedRealtimeCard
         v-for="card in cards"
         :key="card.direction"
@@ -77,7 +81,27 @@ const levels = [-40, -60, -80] as const
         :trace-progress="trace"
         :handset="handset"
       />
-      <dl v-if="!compact" class="sp-session">
+      <template v-if="handset">
+        <div class="speed-node">
+          测速节点 <b>雷霆打流</b><SiteIcon name="chevron" :size="14" /><SiteIcon
+            name="settings"
+            :size="17"
+          />
+        </div>
+        <div class="rs-pair speed-options">
+          <section>
+            <span>速率单位</span><b>MB/s 单位<i class="native-toggle"></i></b
+            ><span>1 MB/s = 8 Mbps</span>
+          </section>
+          <section>
+            <span>悬浮窗口</span><b>悬浮速率窗<i class="native-toggle"></i></b
+            ><span>切页时悬浮显示速率</span>
+          </section>
+        </div>
+        <div class="speed-stop">停止测速</div>
+        <p class="speed-hint">测速进行中 · 已用时 {{ elapsed }} · 上行按发送流量统计</p>
+      </template>
+      <dl v-else-if="!compact" class="sp-session">
         <div>
           <dt>总流量</dt>
           <dd>{{ sessionTraffic(second) }}</dd>
@@ -100,7 +124,7 @@ const levels = [-40, -60, -80] as const
     >
       <section class="sp-plate sp-spectrum">
         <header class="sp-heading">
-          <h3>信道占用</h3>
+          <h3>信道分布</h3>
           <ol class="sp-bands" aria-label="扫描频段">
             <li
               v-for="item in bands"

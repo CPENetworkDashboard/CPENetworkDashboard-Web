@@ -56,7 +56,7 @@ export interface StoredStatusSummary {
   }
   latest: StatusObservation | null
   history: StatusObservation[]
-  daily: StatusDay[]
+  daily: (StatusDay & { availableSamples: number })[]
   services: Record<string, StatusMetric>
   totals: {
     checks: number

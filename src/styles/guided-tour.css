@@ -1,0 +1,434 @@
+/* Resolve the scale on the handset before descendants establish their own containers. */
+@property --tour-fit {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+/* Each frame uses one time source. Overlapping text rows reserve the tallest translation. */
+.guide-strip {
+  margin: 1rem auto 0;
+  max-width: 35rem;
+  color: var(--story-ink);
+  text-align: center;
+}
+.guide-track {
+  display: flex;
+  width: min(72%, 14rem);
+  margin: 0 auto 0.65rem;
+  padding: 0;
+  list-style: none;
+  gap: 5px;
+}
+.guide-track li {
+  flex: 1;
+  border-radius: 4px;
+  height: 3px;
+  background: var(--story-line);
+  overflow: hidden;
+}
+.guide-track li::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--carrier-primary);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.guide-track [aria-current]::before {
+  transform: scaleX(var(--phase));
+}
+.guide-track [data-past='true']::before {
+  transform: none;
+}
+.guide-copy {
+  display: grid;
+  align-items: center;
+  line-height: 1.45;
+}
+.guide-copy > div {
+  grid-area: 1/1;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: 0.7em;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(0.28rem);
+  text-wrap: balance;
+}
+.guide-copy .guide-current {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.guide-copy strong {
+  font-size: 1.0625rem;
+  font-weight: 660;
+}
+.guide-copy span {
+  font-size: 1rem;
+  color: var(--story-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-copy .guide-current {
+    transition:
+      opacity 0.22s,
+      transform 0.3s cubic-bezier(0.2, 0.75, 0.28, 1);
+  }
+}
+@media (min-width: 1000px) and (min-height: 570px) {
+  .showcase[data-home='true'] .showcase-preview-hero .showcase-hero-art {
+    height: clamp(370px, 100svh - 16.5rem - var(--runway, 0px), 680px);
+  }
+}
+.showcase[data-compact='true'] .guide-strip {
+  margin-top: 0.55rem;
+}
+.showcase[data-compact='true'] .guide-copy > div {
+  display: grid;
+  gap: 0.08rem;
+  justify-items: center;
+}
+.showcase[data-compact='true'] .guide-track {
+  margin-bottom: 0.35rem;
+}
+.showcase[data-compact='true'] .guide-copy span {
+  font-size: 0.9375rem;
+}
+.showcase[data-home='true'][data-compact='true'] .showcase-preview-hero .showcase-hero-art {
+  height: clamp(235px, 100svh - 25rem, 625px);
+}
+@media (max-height: 620px) and (max-width: 559px) {
+  .showcase[data-home='true'][data-compact='true'] .showcase-preview-hero .showcase-hero-art {
+    height: clamp(210px, 100svh - 22rem, 255px);
+  }
+}
+/* Light connection sheet and floating navigation, matching the plain Android theme. */
+.hero-device .android-handset-light {
+  --android-bg: #f2f4f8;
+  --android-bg-end: #eef1f6;
+  --android-tile: #f2f5f9;
+}
+.android-handset-light .android-dock {
+  border-color: #fff;
+  background: linear-gradient(140deg, #fffffffa, #fafcffed);
+  box-shadow:
+    0 4px 16px #253a5b21,
+    inset 0 1px 1px white;
+}
+.android-handset-light .android-dock-lens {
+  background: #e7effd;
+}
+.android-handset-light .rs-operator > span {
+  background: #e0e5ec;
+}
+.android-handset.android-handset-light [data-quality='excellent'] {
+  --reading-color: #087e51;
+}
+.android-handset.android-handset-light [data-quality='good'] {
+  --reading-color: #007973;
+}
+.android-handset.android-handset-light [data-quality='fair'] {
+  --reading-color: #905603;
+}
+.android-handset.android-handset-light [data-quality='poor'] {
+  --reading-color: #b55112;
+}
+.android-handset.android-handset-light [data-quality='bad'] {
+  --reading-color: #bf301f;
+}
+.android-handset-light .rs-detail {
+  background: linear-gradient(150deg, #fffffffa, #f5f7fdfc);
+  box-shadow: 0 14px 30px #14234036;
+  border-color: white;
+}
+.android-handset-light .rs-detail dl,
+.android-handset-light .rs-detail footer span {
+  background: #1423400c;
+  color: var(--android-muted);
+}
+.android-handset-light .rs-detail dl > div + div {
+  border-top-color: #14234014;
+}
+.android-handset-light .rs-detail footer b {
+  color: white;
+}
+.android-handset-light .rs-detail h3 {
+  text-align: left;
+}
+.rs-rates g:last-of-type {
+  color: var(--rate-up);
+}
+.android-handset .rs-phone-power .rs-metrics > div {
+  padding-bottom: 5px;
+}
+.android-handset .rs-phone-power dd {
+  color: var(--reading-color);
+}
+.rs-phone-power .rs-metrics i {
+  position: absolute;
+  inset: auto 5px 3px;
+  background: var(--reading-color);
+  height: 2px;
+  border-radius: 2px;
+  transform-origin: left;
+  transform: scaleX(var(--power-fill));
+}
+.android-handset .rs-appearance .rs-wallpaper-preview {
+  min-height: 32px;
+}
+.android-handset .rs-appearance .rs-style-card {
+  gap: 4px;
+  padding: 8px 13px;
+}
+.android-handset .rs-appearance .rs-wallpaper {
+  gap: 2px;
+  padding: 9px 13px;
+}
+.android-handset .rs-style-card .style-slider {
+  gap: 2px;
+}
+.android-handset .rs-appearance .rs-appearance-controls {
+  gap: 5px;
+  padding: 8px 13px;
+}
+.android-handset .rs-appearance {
+  grid-template-rows: 88px auto auto auto;
+  gap: 6px;
+}
+.android-handset .material-sample {
+  padding: 8px 12px;
+}
+.film-assembly .rs-appearance .rs-style-card {
+  justify-content: space-between;
+}
+.rs-appearance .material-sample {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 14px;
+  background: linear-gradient(140deg, #3a78e8, #32c5b6, #8d6ef7);
+  padding: 12px;
+  display: grid;
+  align-items: center;
+}
+.android-handset:not(.android-handset-light) .material-sample {
+  background: linear-gradient(140deg, #1d4ed8, #0f766e, #5b21b6);
+}
+.material-sample > div {
+  display: grid;
+  gap: 2px;
+  position: relative;
+  z-index: 1;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #ffffff80;
+  background: color-mix(in srgb, var(--android-surface) 68%, transparent);
+  color: var(--android-text);
+  backdrop-filter: blur(var(--blur)) brightness(var(--brightness)) contrast(var(--contrast))
+    saturate(var(--saturation));
+}
+.material-sample small {
+  font-size: 0.9em;
+  font-weight: 560;
+  line-height: 1.4;
+}
+.material-sample strong {
+  font-size: 1.45em;
+}
+.material-sample b {
+  float: right;
+  color: var(--android-accent);
+}
+.material-sample::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23n)'/%3E%3C/svg%3E")
+    0 0 / 80px;
+  opacity: var(--grain);
+}
+
+/* Lift the original nodes, so moving plots, selection and measurements cannot drift. */
+@media (prefers-reduced-motion: no-preference) {
+  .showcase-preview[data-focus]
+    :is(.hero-device, .handset-only)
+    :is(.android-display, .android-screen, .radio-scene) {
+    overflow: visible;
+  }
+  .showcase-preview[data-focus] .hero-device .android-card {
+    position: relative;
+  }
+  .showcase-preview[data-focus] .hero-device .rs-pair {
+    transform-style: flat;
+  }
+  .showcase-preview[data-focus] .hero-device .radio-scene {
+    position: relative;
+  }
+  .showcase-preview[data-focus]:not([data-focus='detail']) .hero-device .radio-scene::before {
+    content: '';
+    position: absolute;
+    inset: -36px -11px -73px;
+    z-index: 5;
+    background: #152848;
+    border-radius: 23px;
+    opacity: calc(var(--zoom) * 0.18);
+  }
+  .showcase-preview[data-focus] .hero-device .rs-overview {
+    --shift-y: 110px;
+    --shift-x: -30px;
+  }
+  .showcase-preview[data-focus] .hero-device .rs-rates {
+    --shift-y: 60px;
+    --shift-x: 32px;
+  }
+  .showcase-preview[data-focus] .hero-device .rs-cell {
+    --shift-y: 24px;
+    --shift-x: -32px;
+  }
+  .showcase-preview[data-focus] .hero-device .rs-rf {
+    --shift-y: -10px;
+    --shift-x: 30px;
+  }
+  .showcase-preview[data-focus] .hero-device .rs-phone-power {
+    --shift-y: -52px;
+    --shift-x: -24px;
+  }
+  .hero-device .rs-pair > section {
+    --shift-y: -90px;
+    --shift-x: 36px;
+  }
+  .hero-device .rs-pair > section + section {
+    --shift-x: -36px;
+  }
+  .showcase-preview[data-focus] .hero-device .android-handset {
+    --tour-fit: var(--device-scale);
+    --magnify: 1.68;
+    --turn: calc(var(--zoom) * (1 - min(1, var(--zoom))) * 4);
+    --slide-side: 1;
+  }
+  .showcase[data-compact='true'] .showcase-preview[data-focus] .hero-device {
+    --mobile-focus-scale: tan(atan2(min(83vw, 344px), 265px));
+  }
+  .showcase[data-compact='true'] .showcase-preview[data-focus] .hero-device .android-handset {
+    --magnify: min(3.45, calc(var(--mobile-focus-scale) / var(--tour-fit)));
+    --slide-side: 0;
+  }
+  .showcase-preview[data-focus='overview'] .hero-device .rs-overview,
+  .showcase-preview[data-focus='rates'] .hero-device .rs-rates,
+  .showcase-preview[data-focus='cell'] .hero-device .rs-cell,
+  .showcase-preview[data-focus='rf'] .hero-device .rs-rf,
+  .showcase-preview[data-focus='power'] .hero-device .rs-phone-power,
+  .showcase-preview[data-focus='modem'] .hero-device .rs-pair > :first-child,
+  .showcase-preview[data-focus='device'] .hero-device .rs-pair > :last-child {
+    --z: var(--zoom);
+    z-index: 8;
+    background: var(--android-surface);
+    transform: perspective(1100px) rotateX(calc(-10deg * var(--turn)))
+      rotateY(calc(8deg * var(--turn)))
+      translate(
+        calc(var(--z) * (var(--shift-x) * var(--slide-side) + var(--center, 0px))),
+        calc(var(--z) * var(--shift-y))
+      )
+      scale(calc(1 + var(--z) * (var(--magnify) - 1)));
+    box-shadow:
+      0 2px 1px #b1c6e4,
+      0 22px 42px -7px rgb(13 39 79 / calc(0.4 * var(--z))),
+      inset 0 0 0 1px #fff;
+  }
+  .showcase-preview[data-focus] .hero-device .android-screen > .radio-scene {
+    animation: none;
+  }
+  .showcase-preview[data-focus='overview'] .hero-device .rs-overview {
+    outline: calc(7px * var(--zoom)) solid var(--android-surface);
+  }
+  .showcase-preview[data-focus] .hero-device .rs-pair > section {
+    --center: 42px;
+    --magnify: 2;
+  }
+  .showcase-preview[data-focus] .hero-device .rs-pair > section + section {
+    --center: -42px;
+  }
+  .showcase[data-compact='true'] .showcase-preview[data-focus] .hero-device .rs-pair > section {
+    --magnify: calc(1.55 / var(--tour-fit));
+    --center: 67px;
+  }
+  .showcase[data-compact='true']
+    .showcase-preview[data-focus]
+    .hero-device
+    .rs-pair
+    > section
+    + section {
+    --center: -67px;
+  }
+  .showcase-preview[data-focus='detail'] .hero-device .rs-detail {
+    scale: calc(1 + 0.25 * var(--zoom));
+  }
+  .showcase-preview[data-focus='detail'] .hero-device .rs-dialog-layer {
+    inset: -36px -11px -73px;
+    border-radius: 23px;
+    z-index: 9;
+  }
+  .showcase-preview[data-focus='detail'] .hero-device .android-screen {
+    z-index: 8;
+  }
+  .showcase-preview[data-focus='nr'] .handset-only .rs-band-group {
+    transform-origin: 50% 90%;
+  }
+
+  .showcase-preview[data-focus] .handset-only {
+    --extra: 0.32;
+  }
+  .showcase-preview[data-focus] .film-assembly {
+    --extra: 0.024;
+  }
+  .showcase-preview[data-focus='links'] .rs-ca,
+  .showcase-preview[data-focus='power'] .rs-power,
+  .showcase-preview[data-focus='modem'] .rs-link,
+  .showcase-preview[data-focus='nearby'] :is(.cell-comparison header, .handset-only .rs-neighbors),
+  .showcase-preview[data-focus='strongest']
+    :is(.comparison-result, .handset-only .neighbor-cells li:first-child),
+  .showcase-preview[data-focus='debug'] :is(.debug-route, .debug-home .rs-pair > :first-child),
+  .showcase-preview[data-focus='role'] .rs-role-card,
+  .showcase-preview[data-focus='nr'] .rs-band-group:last-child,
+  .showcase-preview[data-focus='apply'] .rs-lock-result,
+  .showcase-preview[data-focus] .rs-test-menu li[data-current='true'],
+  .showcase-preview[data-focus='down'] .pm-speed-card.down,
+  .showcase-preview[data-focus='up'] .pm-speed-card.up,
+  .showcase-preview[data-focus='spectrum'] .sp-spectrum,
+  .showcase-preview[data-focus='hotspots'] .sp-hotspots,
+  .showcase-preview[data-focus='workbench']
+    :is(.settings-workbench .rs-list:first-of-type, .film-assembly .rs-appearance-controls),
+  .showcase-preview[data-focus='modes'] .style-modes,
+  .showcase-preview[data-focus='radius'] [data-control='radius'],
+  .showcase-preview[data-focus='noise'] [data-control='noise'],
+  .showcase-preview[data-focus='brightness'] [data-control='brightness'],
+  .showcase-preview[data-focus='contrast'] [data-control='contrast'],
+  .showcase-preview[data-focus='saturation'] [data-control='saturation'],
+  .showcase-preview[data-focus='connection'] .reel-connection,
+  .showcase-preview[data-focus='primary'] .reel-connect > .reel-pair > :first-child,
+  .showcase-preview[data-focus='quality'] .reel-rf,
+  .showcase-preview[data-focus='bands'] .reel-band-panel,
+  .showcase-preview[data-focus='state'] .reel-state > :first-child,
+  .showcase-preview[data-focus='target'] .reel-target,
+  .showcase-preview[data-focus='chart'] .reel-chart,
+  .showcase-preview[data-focus='result'] .reel-result-tiles {
+    position: relative;
+    z-index: 3;
+    translate: 0 calc(-5px * var(--zoom));
+    rotate: x calc(4deg * var(--zoom));
+    scale: calc(1 + var(--extra, 0.017) * var(--zoom));
+    box-shadow:
+      0 2px 0 rgb(76 137 222 / calc(0.32 * var(--zoom))),
+      0 14px 24px -8px rgb(14 54 109 / calc(0.32 * var(--zoom)));
+    outline: 1px solid rgb(76 145 239 / calc(0.6 * var(--zoom)));
+    background-color: var(--android-surface, var(--story-card));
+    border-radius: var(--android-radius, 12px);
+  }
+  .showcase-preview[data-focus] .style-slider {
+    padding: 4px 7px;
+    margin: -4px -7px;
+  }
+}

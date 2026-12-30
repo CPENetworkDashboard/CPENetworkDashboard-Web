@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import AndroidGlyph from './AndroidGlyph.vue'
+import SiteIcon from '../SiteIcon.vue'
 import FilmTrace from './FilmTrace.vue'
 import '@/styles/android-handset.css'
 
@@ -13,7 +14,7 @@ const props = defineProps<{
 }>()
 const tabs = [
   ['connect', '连接'],
-  ['lock', '锁频'],
+  ['lock', '调试'],
   ['test', '测试'],
   ['settings', '设置'],
 ] as const
@@ -32,10 +33,13 @@ const selected = computed(() => tabs.findIndex(([section]) => section === props.
             <AndroidGlyph name="charging" class="android-battery" />
           </div>
         </div>
-        <div v-if="title" class="android-detail-bar">
+        <div v-if="title && shot !== 'speed'" class="android-detail-bar">
           <span class="android-back"><AndroidGlyph name="back" /></span><span>{{ title }}</span>
+          <span v-if="shot === 'lock'" class="android-refresh"
+            ><SiteIcon name="refresh" :size="15"
+          /></span>
         </div>
-        <div :key="shot + (title ?? '')" class="android-screen" :data-shot="shot"><slot /></div>
+        <div class="android-screen" :data-shot="shot"><slot /></div>
         <div v-if="!title" class="android-dock" :style="{ '--dock-index': selected }">
           <i class="android-dock-lens"></i>
           <span v-for="[key, label] in tabs" :key="key" :data-current="section === key">

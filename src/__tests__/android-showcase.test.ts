@@ -122,6 +122,9 @@ function getStyle(node: Element, variable: string) {
 const openingFrames = (fraction: number) =>
   1 + Math.ceil((sceneDuration('connect') * fraction) / 40)
 
+const ticks = (scene: Parameters<typeof sceneDuration>[0], fraction = 1) =>
+  Math.ceil((sceneDuration(scene) * fraction) / 40)
+
 describe('product presentation', () => {
   it('reveals hotspots in scan order, pauses offscreen and discards the old band before resuming', async () => {
     const wifi = render(true).get('[data-preview=wifi]')
@@ -129,20 +132,20 @@ describe('product presentation', () => {
       wifi.findAll(`.sp-hotspots li:not([aria-hidden=true]) ${field}`).map((row) => row.text())
     expect(results()).toEqual([])
     visibility(wifi.element, 1)
-    await tick(17)
+    await tick(ticks('wifi', 0.16))
     expect(results()).toEqual(['CMCC-A8F2'])
     visibility(wifi.element, 0)
     await tick(42)
     expect(results()).toEqual(['CMCC-A8F2'])
     expect(frames.size).toBe(0)
     visibility(wifi.element, 1)
-    await tick(33)
+    await tick(ticks('wifi', 0.32))
     expect(results()).toEqual(['CMCC-A8F2', 'ChinaNet-7K', 'TP-LINK_3B'])
     expect(results('.ap-width')).toEqual(['20 MHz', '20 MHz', '20 MHz'])
-    await tick(5)
+    await tick(ticks('wifi', 0.05))
     expect(wifi.get('.sp-bands [aria-current=step]').text()).toBe('5 GHz')
     expect(results()).toEqual([])
-    await tick(54)
+    await tick(ticks('wifi', 0.55))
     expect(results()).toEqual(['HUAWEI-H168', 'ChinaNet-7K', 'CMCC-5G-A8F2'])
     expect(results('.ap-width')).toEqual(['80 MHz', '80 MHz', '80 MHz'])
     expect(wifi.get('.sp-hotspots header span').text()).toBe('3 个热点')
@@ -157,15 +160,24 @@ describe('product presentation', () => {
     const lock = home.get('[data-preview=lock]')
     visibility(neighbors.element, 1, () => rect(80, 330))
     visibility(lock.element, 0.55, () => rect(510, 450))
-    await tick(60)
+    await tick(ticks('neighbors') + 7)
     expect(neighbors.attributes('data-held')).toBe('true')
     expect(neighbors.get('.comparison-result').text()).toMatch(/PCI 42.*5 dB/)
     expect(neighbors.get('li[data-current=true] b').text()).toBe('42')
     expect(lock.get('.lock-caption').text()).not.toContain('设备回读：')
-    await tick(67)
+    expect(lock.get('.debug-home').text()).toContain('网络设置')
+    expect(lock.get('.android-dock [data-current=true]').text()).toBe('调试')
+    await tick(Math.round((sceneDuration('lock') * 0.75) / 40))
+    expect(lock.find('.android-dock').exists()).toBe(false)
+    expect(lock.get('.android-detail-bar').text()).toContain('锁频段')
+    expect(lock.findAll('.rs-band-grid [data-selected=true]').map((b) => b.text())).toEqual([
+      'B8·P',
+      'N28·P',
+      'N41·S',
+    ])
     expect(lock.get('.lock-caption').text()).toContain('正在回读')
-    await tick(30)
-    expect(lock.get('.lock-caption').text()).toContain('设备回读：辅小区 N41')
+    await tick(ticks('lock', 0.3))
+    expect(lock.get('.lock-caption').text()).toContain('设备回读：N28·P / N41·S')
     expect(lock.attributes('data-held')).toBe('true')
     expect(frames.size).toBe(0)
   })
@@ -179,15 +191,18 @@ describe('product presentation', () => {
       'cell',
       'radio',
     ])
-    expect(page.get('.android-dock').text()).toBe('连接锁频测试设置')
+    expect(page.get('.android-dock').text()).toBe('连接调试测试设置')
     const connection = page.get('.showcase-hero .android-screen')
-    expect(connection.findAll('.android-card').map((card) => card.get('header').text())).toEqual([
-      expect.stringContaining('中国移动'),
-      '当前小区（NR PCC）',
-      expect.stringContaining('载波聚合'),
-      '射频质量（NR PCC）',
-      '当前功率（NR PCC）',
+    expect(connection.get('.rs-overview').text()).toMatch(/中国移动.*5G SA.*已连接/)
+    expect(connection.get('.rs-rates').text()).toMatch(/总下载.*总上传/)
+    expect(connection.findAll('.android-card-heading h3').map((h) => h.text())).toEqual([
+      '连接小区',
+      '射频质量',
+      '当前功率',
+      '蜂窝参数',
+      '设备信息',
     ])
+    expect(connection.findAll('.rs-ca-table th')).toHaveLength(8)
     expect(
       page.find('.showcase-preview button, .showcase-preview input, .showcase-preview a').exists()
     ).toBe(false)
@@ -204,8 +219,9 @@ describe('product presentation', () => {
     await tick(openingFrames(beats.carrierMenu + 0.05))
     expect(opening.attributes('data-held')).toBe('false')
     expect(speed.attributes('data-held')).toBe('false')
-    expect(opening.get('.showcase-cue [data-current=true]').text()).toBe('选择载波')
-    expect(opening.find('.rs-carrier-menu').exists()).toBe(true)
+    expect(opening.get('.guide-current strong').text()).toBe('小区详情')
+    expect(opening.get('.rs-detail').text()).toMatch(/NR SCC1.*N79.*723360.*设为当前展示/)
+    expect(opening.get('.rs-cell').attributes('data-carrier')).toBe('NR PCC')
     visibility(opening.element, 0)
     await tick()
     const paused = opening.html()
@@ -214,14 +230,14 @@ describe('product presentation', () => {
     expect(frames.size).toBe(0)
 
     visibility(opening.element, 1)
-    await tick(90)
+    await tick(ticks('connect', 0.56))
     expect(opening.attributes('data-held')).toBe('true')
     expect(opening.get('.rs-cell').attributes('data-carrier')).toBe('NR SCC1')
     expect(opening.get('.hero-cell').text()).toContain('723360')
     expect(opening.get('.hero-cell').text()).toContain('辅载波')
     expect(opening.get('.hero-rf').text()).toContain('-87')
     expect(opening.get('.rs-ca-table [data-current=true]').text()).toContain('723360')
-    expect(opening.get('.showcase-cue [data-current=true]').text()).toBe('辅载波 N79')
+    expect(opening.get('.guide-current').text()).toContain('N79')
     const completed = opening.html()
     visibility(opening.element, 0)
     visibility(opening.element, 1)
@@ -233,7 +249,7 @@ describe('product presentation', () => {
     await tick(80)
     expect(speed.attributes('data-held')).toBe('false')
     visibility(speed.element, 0.8)
-    await tick(90)
+    await tick(ticks('speed') + 5)
     expect(speed.get('.pm-speed-card.down .pm-speed-headline strong').text()).toBe('508')
     expect(speed.get('.pm-speed-card.up .pm-speed-headline strong').text()).toBe('84.2')
     expect(speed.attributes('data-held')).toBe('true')
@@ -254,13 +270,13 @@ describe('product presentation', () => {
     expect(shell).toBeGreaterThan(0)
     expect(getStyle(assembly, '--cell-trace')).toBe(0)
 
-    await tick(19)
+    await tick(10)
     expect(getStyle(assembly, '--shell-trace')).toBeGreaterThan(shell)
     expect(getStyle(assembly, '--cell-trace')).toBeGreaterThan(getStyle(assembly, '--rf-trace'))
     expect(getStyle(assembly, '--rf-trace')).toBeGreaterThan(0)
     expect(opening.get('.hero-cell').text()).toContain('N41')
 
-    await tick(openingFrames(1) - 24)
+    await tick(openingFrames(1) - 15 + 1)
     expect(opening.attributes('data-held')).toBe('true')
     expect(getStyle(assembly, '--shell-ink')).toBe(0)
     expect(getStyle(assembly, '--cell-ink')).toBe(0)
@@ -278,17 +294,17 @@ describe('product presentation', () => {
     const phone = opening.get('.android-handset').element
     expect(page.attributes('data-compact')).toBe('true')
     expect(page.findAll('.showcase-actions a')).toHaveLength(1)
-    expect(opening.find('.hero-panels, .hero-wires, .showcase-cue').exists()).toBe(false)
+    expect(opening.find('.hero-panels, .hero-wires').exists()).toBe(false)
     expect(page.get('[data-preview=lock]').find('.showcase-detail-panels').exists()).toBe(false)
     expect(page.get('[data-preview=speed]').find('.android-handset').exists()).toBe(false)
 
     visibility(opening.element, 1)
     await tick(openingFrames(beats.carrierMenu + 0.05))
-    expect(opening.find('.rs-carrier-menu').exists()).toBe(false)
-    const readings = () => opening.findAll('.showcase-carrier-caption b').map((b) => b.text())
-    expect(readings()).toEqual(['N41', '-75 dBm', '16 dB'])
-    await tick(65)
-    expect(readings()).toEqual(['N79', '-87 dBm', '21 dB'])
+    expect(opening.get('.rs-detail').text()).toContain('设为当前展示')
+    expect(opening.get('.rs-rf').text()).toContain('-75')
+    expect(opening.get('.guide-current').text()).toContain('不改变设备驻网')
+    await tick(ticks('connect', 0.55))
+    expect(opening.get('.guide-current').text()).toContain('N79 · RSRP -87 dBm · SINR 21 dB')
     expect(page.find('.reel-power').exists()).toBe(false)
     expect(opening.attributes('data-held')).toBe('true')
     expect(opening.get('.rs-cell').attributes('data-carrier')).toBe('NR SCC1')
@@ -347,36 +363,35 @@ describe('product presentation', () => {
     let artTop = 465
     visibility(speed.element, 0.6, () => rect(artTop, 590))
     await tick(88)
-    expect(speed.get('.showcase-cue [data-current=true]').text()).toBe('测速记录')
+    expect(speed.get('.guide-current strong').text()).toBe('下载速率')
     expect(speed.attributes('data-held')).toBe('false')
     expect(frames.size).toBe(0)
 
     artTop = 190
     viewport.dispatchEvent(new Event('scroll'))
-    await tick(88)
-    expect(speed.get('.showcase-cue [data-current=true]').text()).toBe('速率与用量')
+    await tick(ticks('speed') + 6)
+    expect(speed.get('.guide-current strong').text()).toBe('下载与上传曲线')
     expect(speed.attributes('data-held')).toBe('true')
     expect(frames.size).toBe(0)
   })
 
   it('leaves a briefly glimpsed chapter at the opening and plays it when the visitor stops', async () => {
     const lock = render().get('[data-preview=lock]')
-    const cue = () => lock.get('.showcase-cue [aria-current=step]')
-    const opening = cue().attributes('style')
-
+    const cue = () => lock.get('.guide-current strong')
     visibility(lock.element, 0.95)
-    await tick(3) // 80 ms in the reading area, as during a fast swipe.
+    await tick(3)
     visibility(lock.element, 0)
     await tick(40)
-    expect(cue().attributes('style')).toBe(opening)
+    expect(lock.attributes('data-focus')).toBeUndefined()
+    expect(cue().text()).toBe('网络设置')
     expect(frames.size).toBe(0)
 
     visibility(lock.element, 0.95)
-    await tick(40)
-    expect(cue().text()).toBe('选择辅小区')
-    await tick(60)
+    await tick(ticks('lock', 0.35))
+    expect(cue().text()).toBe('频段角色')
+    await tick(ticks('lock', 0.7))
     expect(lock.attributes('data-held')).toBe('true')
-    expect(cue().text()).toBe('应用与回读')
+    expect(cue().text()).toBe('华为设备 · 锁频段示例')
   })
 
   it('draws only recorded Ping samples, including after a complete take', async () => {
@@ -408,9 +423,35 @@ describe('product presentation', () => {
     }
   })
 
-  it('keeps the phone and enlarged speed traces in sync without shifting their axes', async () => {
+  it('shows the native mobile test modal and the settings workbench before opening appearance', async () => {
+    compactViewport = true
+    const page = render()
+    const speed = page.get('[data-preview=speed]')
+    expect(speed.get('.android-screen').text()).toContain('悬浮速率窗')
+    expect(speed.find('.android-dock').exists()).toBe(false)
+    const settings = page.get('[data-preview=settings]')
+    expect(settings.get('.settings-workbench').text()).toContain('个性化与扩展')
+    expect(settings.get('.android-dock [data-current=true]').text()).toBe('设置')
+    visibility(settings.element, 1)
+    await tick(ticks('settings', 0.35) + 4)
+    for (const label of ['模糊半径', '噪点', '亮度', '对比度', '饱和度']) {
+      const control = settings.get('[data-control=' + settings.attributes('data-focus') + ']')
+      expect(control.get('span').text()).toBe(label)
+      expect(settings.get('.guide-current strong').text()).toBe(label)
+      const first = control.get('b').text()
+      await tick(ticks('settings', 0.1))
+      expect(control.get('b').text()).not.toBe(first)
+      await tick(ticks('settings', 0.03))
+    }
+    await tick(5)
+    expect(settings.find('.android-dock').exists()).toBe(false)
+    expect(settings.get('.style-modes [data-selected=true]').text()).toBe('浅色模式')
+    expect(settings.findAll('.style-slider')).toHaveLength(5)
+  })
+
+  it('keeps the phone and enlarged speed traces in sync without shifting their scale', async () => {
     const speed = render().get('[data-preview=speed]')
-    const scale = speed.findAll('.pm-speed-axis').map((axis) => axis.text())
+    expect(speed.find('.pm-speed-axis, .pm-speed-times').exists()).toBe(false)
     const curves = speed.findAll('.speed-curve').map((curve) => curve.attributes('d'))
     const paths = speed.findAll('clipPath').map((path) => path.attributes('id'))
     const widths = () => speed.findAll('defs rect').map((rect) => Number(rect.attributes('width')))
@@ -418,17 +459,14 @@ describe('product presentation', () => {
     expect(widths()).toEqual([0, 0, 0, 0])
 
     visibility(speed.element, 0.8)
-    await tick(28)
+    await tick(ticks('speed', 0.35))
     const mid = widths()
     expect(mid).toHaveLength(4)
     expect(mid.every((width) => width > 5 && width < 295)).toBe(true)
     expect(mid.slice(0, 2)).toEqual(mid.slice(2))
     for (const plot of speed.findAll('.pm-speed-plot')) {
-      const samples = plot.findAll('.speed-sample')
-      expect(samples.length).toBeGreaterThan(0)
-      for (const point of samples) {
-        expect(parseFloat(point.attributes('cx')!) * 3).toBeLessThan(mid[0]!)
-      }
+      expect(plot.find('line, .speed-sample').exists()).toBe(false)
+      expect(plot.find('linearGradient').exists()).toBe(true)
     }
     expect(
       speed.findAll('.speed-trace-head').map((point) => {
@@ -437,13 +475,13 @@ describe('product presentation', () => {
         return parseFloat(x) * 3
       })
     ).toEqual(mid.map((width) => expect.closeTo(width, 4)))
-    expect(speed.findAll('.pm-speed-axis').map((axis) => axis.text())).toEqual(scale)
+    expect(speed.get('.speed-summary-line').text()).toContain('双向测速中')
     expect(speed.findAll('.speed-curve').map((curve) => curve.attributes('d'))).toEqual(curves)
 
-    await tick(65)
+    await tick(ticks('speed', 0.75))
     expect(widths()).toEqual([300, 300, 300, 300])
     for (const plot of speed.findAll('.pm-speed-plot')) {
-      expect(plot.findAll('.speed-cursor-layer circle')).toHaveLength(30)
+      expect(plot.findAll('.speed-cursor-layer circle')).toHaveLength(1)
     }
     expect(speed.findAll('.pm-speed-headline strong').map((rate) => rate.text())).toEqual([
       '508',
@@ -462,23 +500,23 @@ describe('product presentation', () => {
     expect(ping.get('.reel-chart').text()).toContain('0 / 10')
     visibility(lock.element, 1)
     visibility(ping.element, 0.4)
-    await tick(31)
+    await tick(ticks('desktop-lock', 0.37))
     expect(lock.get('.reel-band-row [data-selected=true]').text()).toBe('B08')
     expect(lock.get('.reel-state').text()).toContain('未锁定')
     expect(ping.get('.reel-chart').text()).toContain('0 / 10')
 
     visibility(lock.element, 0)
     visibility(ping.element, 1)
-    await tick(82)
+    await tick(ticks('desktop-test') + 6)
     expect(lock.get('.reel-state').text()).toContain('未锁定')
     expect(ping.get('.reel-chart').text()).toContain('10 / 10')
     expect(ping.get('.reel-result-tiles').text()).toContain('24.1 ms')
 
     visibility(ping.element, 0)
     visibility(lock.element, 1)
-    await tick(22)
+    await tick(ticks('desktop-lock', 0.27))
     expect(lock.get('.reel-state').text()).toContain('回读中')
-    await tick(50)
+    await tick(ticks('desktop-lock', 0.5))
     expect(lock.get('.reel-state').text()).toContain('已锁定')
     expect(lock.get('.reel-state').text()).toContain('B8')
     expect(frames.size).toBe(0)

@@ -1,12 +1,24 @@
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { downloads } from '@/content'
 import { trackDownload } from '@/api'
 import type { Download, DownloadState, Platform } from '@/types'
 import { useAnalytics } from '@/composables/useAnalytics'
 import { detectPlatform, platformAdviceMap } from '@/utils/platform'
 import { formatBytes } from '@/utils/format'
+import { canVerifyPackage, digestPattern, verifyPackage } from '@/utils/verifyPackage'
+
+const failures = {
+  unsupported: '当前浏览器无法校验分片安装包，请换用新版浏览器。',
+  manifest: '安装包信息不完整，请刷新页面后重试。',
+  transfer: '下载中断，重试将从头下载。',
+  mismatch: 'SHA-256 校验失败，文件未保存。请重新下载。',
+  verification: '无法完成校验，文件未保存。请重试或更换浏览器。',
+  save: '校验通过，但无法开始保存。请检查浏览器下载设置。',
+}
 
 const downloadStates = ref<Record<string, DownloadState>>({})
+// Jobs live across route changes, like their progress. Each retry gets a fresh signal.
+const jobs = new Map<string, AbortController>()
 const copiedChecksum = ref('')
 const manualChecksum = ref('')
 const detectedPlatform = ref<Platform>('unknown')
@@ -29,6 +41,7 @@ function getDownloadState(fileId: string): DownloadState {
 function readChunkBlob(
   url: string,
   expectedBytes: number,
+  signal: AbortSignal,
   onProgress?: (event: { loaded: number; total: number }) => void
 ): Promise<Blob> {
   return new Promise((resolve, reject) => {
@@ -36,7 +49,13 @@ function readChunkBlob(
     request.open('GET', url, true)
     request.responseType = 'blob'
     request.timeout = 180_000
+    const cancel = () => {
+      request.abort()
+      reject(new DOMException('Cancelled', 'AbortError'))
+    }
+    request.onloadend = () => signal.removeEventListener('abort', cancel)
     request.onprogress = (event) => {
+      if (signal.aborted) return
       onProgress?.({
         loaded: event.loaded,
         total: event.lengthComputable ? event.total : 0,
@@ -51,7 +70,9 @@ function readChunkBlob(
       resolve(file)
     }
     request.onerror = () => reject(new Error('Network error'))
+    request.onabort = () => reject(new DOMException('Aborted', 'AbortError'))
     request.ontimeout = () => reject(new Error('下载分片超时'))
+    signal.addEventListener('abort', cancel, { once: true })
     request.send()
   })
 }
@@ -61,10 +82,13 @@ function saveBlob(blob: Blob, fileName: string): void {
   const link = document.createElement('a')
   link.href = url
   link.download = fileName
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 8000)
+  try {
+    document.body.appendChild(link)
+    link.click()
+  } finally {
+    link.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 8000)
+  }
 }
 
 export function useDownloads() {
@@ -94,16 +118,26 @@ export function useDownloads() {
   }
 
   function isDownloadBusy(fileId: string): boolean {
-    return ['downloading', 'assembling'].includes(getDownloadState(fileId).status)
+    return ['downloading', 'verifying', 'saving'].includes(getDownloadState(fileId).status)
+  }
+
+  function cancelDownload(fileId: string): void {
+    const job = jobs.get(fileId)
+    if (!job) return
+    jobs.delete(fileId)
+    job.abort()
+    setDownloadState(fileId, { status: 'cancelled', progress: 0, loadedBytes: 0 })
   }
 
   function downloadButtonText(download: Download): string {
     const state = getDownloadState(download.id)
-    if (state.status === 'downloading') return `正在下载 ${state.progress || 0}%`
-    if (state.status === 'assembling') return '正在合并'
+    if (state.status === 'downloading') return '下载 ' + (state.progress || 0) + '%'
+    if (state.status === 'verifying') return '校验 ' + (state.progress || 0) + '%'
+    if (state.status === 'saving') return '正在保存'
     if (state.status === 'done') return '已开始保存'
+    if (state.status === 'cancelled') return '重新下载'
     if (state.status === 'error') return '重试下载'
-    return download.chunks?.length ? '下载并自动合并' : '下载'
+    return download.chunks?.length ? '下载并校验' : '下载'
   }
 
   function downloadStatusText(download: Download): string {
@@ -118,31 +152,47 @@ export function useDownloads() {
           : ''
       return `${chunk}${bytes}`
     }
-    if (state.status === 'assembling') return '分片已下载完成，正在合并成原始安装包。'
-    if (state.status === 'done') return '浏览器已经开始保存文件。'
-    if (state.status === 'error') return '下载中断了，可以重新点击下载。'
+    if (state.status === 'verifying') return '正在校验完整安装包的 SHA-256。'
+    if (state.status === 'saving') return '校验通过，正在交给浏览器保存。'
+    if (state.status === 'cancelled') return '已取消，文件未保存。'
+    if (state.status === 'done') return 'SHA-256 校验通过，请在浏览器中查看下载。'
+    if (state.status === 'error') return failures[state.failure ?? 'transfer']
     return ''
   }
 
   async function handleDownload(fileId: string): Promise<void> {
-    const result = await trackDownload(fileId)
-    applyDownloadTrack(result)
-    window.setTimeout(loadSummary, 1800)
+    try {
+      const result = await trackDownload(fileId)
+      applyDownloadTrack(result)
+      window.setTimeout(loadSummary, 1800)
+    } catch {
+      // A failed analytics request must not affect either download path.
+    }
   }
 
   async function downloadChunkedFile(download: Download): Promise<void> {
-    const { chunks, chunkBytes } = download
-    if (!chunks?.length || isDownloadBusy(download.id)) return
-    if (chunks.length !== chunkBytes?.length || chunkBytes.some((bytes) => bytes <= 0)) {
-      setDownloadState(download.id, { status: 'error', progress: 0 })
-      return
-    }
+    const { chunks, chunkBytes, checksum } = download
+    if (isDownloadBusy(download.id)) return
+    const fail = (failure: keyof typeof failures) =>
+      setDownloadState(download.id, { status: 'error', failure, progress: 0 })
+    if (
+      !chunks?.length ||
+      chunks.length !== chunkBytes?.length ||
+      chunkBytes.some((bytes) => !Number.isSafeInteger(bytes) || bytes <= 0) ||
+      !digestPattern.test(checksum)
+    )
+      return fail('manifest')
+    if (!canVerifyPackage()) return fail('unsupported')
 
+    const job = new AbortController()
+    const { signal } = job
+    jobs.set(download.id, job)
     const totalBytes = chunkBytes.reduce((sum, value) => sum + value, 0)
     let loadedBefore = 0
     setDownloadState(download.id, {
       status: 'downloading',
       progress: 0,
+      failure: undefined,
       loadedBytes: 0,
       totalBytes,
       currentChunk: 1,
@@ -154,7 +204,7 @@ export function useDownloads() {
       const blobs: Blob[] = []
       for (const [index, path] of chunks.entries()) {
         const expectedBytes = chunkBytes[index]
-        const blob = await readChunkBlob(path, expectedBytes, ({ loaded }) => {
+        const blob = await readChunkBlob(path, expectedBytes, signal, ({ loaded }) => {
           const loadedBytes = loadedBefore + Math.min(loaded, expectedBytes)
           setDownloadState(download.id, {
             status: 'downloading',
@@ -166,28 +216,43 @@ export function useDownloads() {
           })
         })
 
+        if (signal.aborted) return
         blobs.push(blob)
         loadedBefore += blob.size
       }
 
       setDownloadState(download.id, {
-        status: 'assembling',
-        progress: 100,
+        status: 'verifying',
+        progress: 0,
         loadedBytes: loadedBefore,
-        totalBytes,
         currentChunk: chunks.length,
-        chunkCount: chunks.length,
       })
+      const file = new Blob(blobs, { type: 'application/octet-stream' })
+      blobs.length = 0
+      const verified = await verifyPackage(file, checksum, signal, (progress) => {
+        if (!signal.aborted) setDownloadState(download.id, { status: 'verifying', progress })
+      })
+      if (signal.aborted) return
+      if (!verified) return fail('mismatch')
 
-      saveBlob(new Blob(blobs, { type: 'application/octet-stream' }), download.fileName)
+      setDownloadState(download.id, { status: 'saving', progress: 100 })
+      await nextTick()
+      if (signal.aborted) return
+      jobs.delete(download.id)
+      saveBlob(file, download.fileName)
       setDownloadState(download.id, { status: 'done', progress: 100 })
+      const saved = getDownloadState(download.id)
       window.setTimeout(() => {
-        if (getDownloadState(download.id).status === 'done') {
+        if (getDownloadState(download.id) === saved) {
           setDownloadState(download.id, { status: '', progress: 0 })
         }
-      }, 2200)
+      }, 5000)
     } catch {
-      setDownloadState(download.id, { status: 'error', progress: 0 })
+      if (signal.aborted) return
+      const phase = getDownloadState(download.id).status
+      fail(phase === 'verifying' ? 'verification' : phase === 'saving' ? 'save' : 'transfer')
+    } finally {
+      if (jobs.get(download.id) === job) jobs.delete(download.id)
     }
   }
 
@@ -206,6 +271,7 @@ export function useDownloads() {
   }
 
   return {
+    cancelDownload,
     copiedChecksum,
     manualChecksum,
     copyChecksum,

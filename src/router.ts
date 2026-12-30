@@ -82,6 +82,11 @@ export const router = createRouter({
     }
     const leavingFilmLink = to.path === '/product' && Boolean(linkedScene(from.query.view))
     if (to.path === from.path && to.hash === from.hash && !leavingFilmLink) return false
+    // Vue Router calls this after mounting the destination. Leave initial loads,
+    // history restoration and in-page filters alone.
+    if (from.name && to.path !== from.path) {
+      document.getElementById('main-content')?.focus({ preventScroll: true })
+    }
     return { top: 0, behavior: 'instant' }
   },
 })

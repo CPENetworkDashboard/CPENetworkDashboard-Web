@@ -578,6 +578,21 @@
     gap: 3px;
   }
   .reel-tile dd {
-    overflow-wrap: normal;
+    overflow-wrap: anywhere;
+  }
+}
+@container desktop-reel (width < 17rem) {
+  .reel-shell .reel-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reel-tile dt span {
+    display: inline;
+    margin-inline-start: 0.5em;
+  }
+  .reel-connection,
+  .reel-toolbar,
+  .reel-tools,
+  .reel-segments {
+    flex-wrap: wrap;
   }
 }

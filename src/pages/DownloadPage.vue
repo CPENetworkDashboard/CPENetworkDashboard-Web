@@ -12,6 +12,7 @@ const { analyticsState, statForDownload, downloadVersionTotals, totalDownloads, 
   useAnalytics()
 const {
   copiedChecksum,
+  cancelDownload,
   manualChecksum,
   copyChecksum,
   detectedPlatform,
@@ -115,7 +116,7 @@ const versionRows = computed(() =>
   <section class="content-width sp-page" aria-labelledby="download-title">
     <header class="sp-header">
       <div>
-        <h1 id="download-title">下载 CPE加加</h1>
+        <h1 id="download-title">下载 <span translate="no">CPE加加</span></h1>
         <p>{{ deviceNote }}</p>
         <RouterLink
           v-if="detectedPlatform === 'ios'"
@@ -195,12 +196,9 @@ const versionRows = computed(() =>
           :busy="isDownloadBusy(file.id)"
           :copied="copiedChecksum === file.id"
           :state="getDownloadState(file.id)"
-          :progress-text="
-            getDownloadState(file.id).status === 'error'
-              ? '下载中断，重试将从头下载。'
-              : downloadStatusText(file)
-          "
+          :progress-text="downloadStatusText(file)"
           @direct="handleDownload"
+          @cancel="cancelDownload"
           @chunked="downloadChunkedFile"
           @checksum="copyChecksum"
         />
@@ -223,7 +221,7 @@ const versionRows = computed(() =>
       </li>
     </ul>
     <div class="sp-download-note">
-      <p>分片安装包由浏览器自动合并，请在保存完成前保持页面打开。</p>
+      <p>分片安装包合并后自动校验 SHA-256，通过后才会保存。请保持页面打开。</p>
       <a class="sp-link" href="/downloads/checksums.txt" target="_blank" rel="noopener noreferrer"
         >查看 SHA-256 校验清单</a
       >

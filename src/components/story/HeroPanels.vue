@@ -16,7 +16,7 @@ const gauge = { '--gauge-from': start, '--gauge-to': end }
       <i class="hero-wire-pin" data-wire-target="cell" aria-hidden="true"></i>
       <FilmTrace />
       <header>
-        <h3>当前小区</h3>
+        <h3>连接小区</h3>
         <span>{{ carrier.type === 'P' ? '主载波' : '辅载波' }}</span>
       </header>
       <div class="hero-reading">

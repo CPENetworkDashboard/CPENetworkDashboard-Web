@@ -3,7 +3,7 @@
   --font-display: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
 }
 .content-width {
-  width: min(var(--page-width), calc(100% - 80px));
+  width: calc(100% - 2 * var(--site-gutter));
   margin-right: auto;
   margin-left: auto;
 }
@@ -854,7 +854,6 @@ section[id] {
   }
 }
 @media (max-width: 1100px) {
-  .content-width,
   .page-view:not(.product-experience):not(.status-dashboard) {
     width: calc(100% - 56px);
   }
@@ -988,7 +987,6 @@ section[id] {
   }
 }
 @media (max-width: 720px) {
-  .content-width,
   .page-view:not(.product-experience):not(.status-dashboard) {
     width: calc(100% - 36px);
   }

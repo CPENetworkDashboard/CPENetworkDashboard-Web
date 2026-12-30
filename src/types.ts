@@ -242,7 +242,8 @@ export interface UpdateCheckResult {
 }
 
 export interface DownloadState {
-  status: '' | 'downloading' | 'assembling' | 'done' | 'error'
+  status: '' | 'downloading' | 'verifying' | 'saving' | 'done' | 'error' | 'cancelled'
+  failure?: 'unsupported' | 'manifest' | 'transfer' | 'mismatch' | 'verification' | 'save'
   progress?: number
   loadedBytes?: number
   totalBytes?: number

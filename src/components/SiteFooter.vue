@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import SiteIcon from '@/components/SiteIcon.vue'
 import { appIcon } from '@/content'
 import { useAnalytics } from '@/composables/useAnalytics'
 import { siteIdentity } from '@/data/siteIdentity'
@@ -25,7 +24,7 @@ const filing = siteIdentity.filing?.hostname === hostname ? siteIdentity.filing 
         <ul class="site-footer-links" role="list">
           <li><RouterLink to="/product">产品功能</RouterLink></li>
           <li>
-            <RouterLink to="/status"><SiteIcon name="activity" :size="15" />服务状态</RouterLink>
+            <RouterLink to="/status">服务状态</RouterLink>
           </li>
           <li><RouterLink to="/download">下载应用</RouterLink></li>
           <li><RouterLink to="/about">关于与支持</RouterLink></li>
@@ -36,7 +35,7 @@ const filing = siteIdentity.filing?.hostname === hostname ? siteIdentity.filing 
               target="_blank"
               rel="noopener noreferrer"
             >
-              <SiteIcon name="github" :size="15" />GitHub
+              GitHub
             </a>
           </li>
         </ul>
@@ -44,7 +43,7 @@ const filing = siteIdentity.filing?.hostname === hostname ? siteIdentity.filing 
     </div>
     <div class="site-footer-bottom">
       <div class="site-footer-legal">
-        <p>© 2026 yuan-666, chazime and contributors. All rights reserved.</p>
+        <p>© 2026 yuan-666, chazime and contributors.</p>
         <a
           v-if="filing"
           class="site-footer-filing"

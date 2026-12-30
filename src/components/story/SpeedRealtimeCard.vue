@@ -69,13 +69,6 @@ const curve = computed(() => {
   return path
 })
 const latest = computed(() => points.value[points.value.length - 1])
-// Only complete samples behind the cursor belong on the trace.
-const sampleCount = computed(() =>
-  story.value
-    ? Math.ceil(clamp(props.traceProgress ?? 0) * (points.value.length - 1))
-    : points.value.length
-)
-const samplesShown = computed(() => points.value.slice(0, sampleCount.value))
 const traceHead = computed(() => {
   if (props.traceProgress === null || props.traceProgress === 0 || points.value.length < 2)
     return null
@@ -100,18 +93,22 @@ const axis = (value: number) => {
       <i aria-hidden="true">{{ direction === 'down' ? '↓' : '↑' }}</i>
       <div>
         <b>{{ title }}</b
-        ><span v-if="handset || !story">实时速率</span>
+        ><span v-if="!story">实时速率</span>
       </div>
     </header>
     <p class="pm-speed-headline">
       <strong>{{ rate }}</strong> <span>{{ unit }}</span>
     </p>
+    <div v-if="handset" class="rate-summary">
+      <span>均 {{ average }} · 峰 {{ peak }}</span
+      ><span>已用 {{ traffic }}</span>
+    </div>
     <div
       class="pm-speed-chart"
       role="img"
       :aria-label="title + '最近 30 秒，' + (latest ? '最新 ' + rate + ' ' + unit : '等待速率数据')"
     >
-      <div class="pm-speed-axis" aria-hidden="true">
+      <div v-if="!story" class="pm-speed-axis" aria-hidden="true">
         <span>{{ axis(maximum) }}</span
         ><span>{{ axis(maximum / 2) }}</span
         ><span>{{ axis(0) }}</span>
@@ -120,40 +117,38 @@ const axis = (value: number) => {
         <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
           <defs v-if="story">
             <clipPath :id="clipId"><rect :width="clipWidth" height="100" /></clipPath>
-            <linearGradient v-if="!handset" :id="washId" x2="0" y2="1">
+            <linearGradient :id="washId" x2="0" y2="1">
               <stop stop-color="currentColor" stop-opacity="0.23" />
               <stop offset="1" stop-color="currentColor" stop-opacity="0.01" />
             </linearGradient>
           </defs>
-          <path class="grid" d="M0 8H300M0 50H300M0 92H300" />
+          <path class="grid" :d="story ? 'M0 50H300' : 'M0 8H300M0 50H300M0 92H300'" />
           <g
             v-memo="[points, story, handset]"
             :clip-path="story ? 'url(#' + clipId + ')' : undefined"
           >
             <path
-              v-if="story && !handset && latest && points[0]"
+              v-if="story && latest && points[0]"
               :fill="`url(#${washId})`"
               :d="`${curve} V92 H${points[0].x} Z`"
             />
-            <path
-              v-if="latest && (!story || handset)"
-              class="guide"
-              :d="'M0 ' + latest.y + 'H300'"
+            <path v-if="latest && !story" class="guide" :d="'M0 ' + latest.y + 'H300'" />
+            <line
+              v-for="p in story ? [] : points"
+              :key="p.x"
+              :x1="p.x"
+              :x2="p.x"
+              :y1="p.y"
+              y2="92"
             />
-            <line v-for="p in points" :key="p.x" :x1="p.x" :x2="p.x" :y1="p.y" y2="92" />
             <path v-if="points.length > 1" class="speed-curve" :d="curve" />
           </g>
-          <path
-            v-if="traceHead && !handset"
-            class="speed-cursor"
-            :d="`M${traceHead.x} ${traceHead.y} V92`"
-          />
         </svg>
         <!-- Plot coordinates scale independently. Keep all markers in CSS pixels. -->
         <svg class="speed-cursor-layer" aria-hidden="true">
-          <g v-memo="[samplesShown]">
+          <g v-if="!story" v-memo="[points]">
             <circle
-              v-for="p in samplesShown"
+              v-for="p in points"
               :key="p.x"
               class="speed-sample"
               :cx="p.x / 3 + '%'"
@@ -172,20 +167,20 @@ const axis = (value: number) => {
         <span v-if="!latest">等待速率数据</span>
       </div>
     </div>
-    <div class="pm-speed-times" aria-hidden="true">
+    <div v-if="!story" class="pm-speed-times" aria-hidden="true">
       <span>−30 秒</span><span>−15 秒</span><span>现在</span>
     </div>
-    <dl>
+    <dl v-if="!handset">
       <div>
-        <dt>平均</dt>
+        <dt>{{ story ? '平均速率' : '平均' }}</dt>
         <dd>{{ average }}</dd>
       </div>
       <div>
-        <dt>平滑峰值</dt>
+        <dt>{{ story ? '峰值速率' : '平滑峰值' }}</dt>
         <dd>{{ peak }}</dd>
       </div>
       <div>
-        <dt>{{ title }}流量</dt>
+        <dt>{{ story ? '已用' : title }}流量</dt>
         <dd>{{ traffic }}</dd>
       </div>
     </dl>

@@ -12,14 +12,14 @@ const props = defineProps<{ home?: boolean }>()
 const route = useRoute()
 const productLinks = [
   { hash: '#mobile', text: 'Android' },
-  { hash: '#film-lock', text: '锁频' },
+  { hash: '#film-lock', text: '调试' },
   { hash: '#film-speed', text: '测速' },
   { hash: '#desktop', text: '桌面端' },
   { hash: '#devices', text: '支持的设备', short: '设备' },
 ] as const
 type Group = { id: string; title: string; scenes: SceneId[] }
 const homeGroups: Group[] = [
-  { id: 'observe', title: '连接与锁频', scenes: ['neighbors', 'lock'] },
+  { id: 'observe', title: '连接与调试', scenes: ['neighbors', 'lock'] },
   { id: 'verify', title: '测速与信道分析', scenes: ['speed', 'wifi'] },
   { id: 'computer', title: '桌面版', scenes: ['desktop-connect'] },
 ]
@@ -103,11 +103,11 @@ function currentLocation(hash: string) {
               {{
                 compact
                   ? '查看信号、锁频和测速。'
-                  : '对比主辅载波的信号质量。锁频后回读设备配置，再用测速和 Ping 检查链路。'
+                  : '从连接小区查看主辅载波的信号质量。在调试页配置频段，再用测速和 Ping 检查链路。'
               }}
             </p>
             <p v-if="home" class="showcase-benefit">
-              查看当前小区、频段和信号质量。调整设备位置，对比网速和时延。
+              查看实时速率、连接小区和信号质量。调整设备位置，对比网速和时延。
             </p>
             <div v-if="home || compact" class="showcase-actions">
               <RouterLink class="showcase-download" to="/download"

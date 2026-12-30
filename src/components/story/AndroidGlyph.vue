@@ -18,11 +18,11 @@ defineProps<{ name: Glyph; selected?: boolean }>()
     <path
       v-if="name === 'connect'"
       d="M4.5 10.25 10.7 4.7a1.95 1.95 0 0 1 2.6 0l6.2 5.55v8.1a1.65 1.65 0 0 1-1.65 1.65H14.4v-4.35a2.4 2.4 0 1 0-4.8 0V20H6.15a1.65 1.65 0 0 1-1.65-1.65z"
-      :fill="selected ? 'currentColor' : 'none'"
     />
     <g v-else-if="name === 'lock'">
-      <path d="M8 10.6V8a4 4 0 0 1 7.65-1.62" />
-      <rect x="5.2" y="10.6" width="13.6" height="9.7" rx="2.35" />
+      <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
+      <circle cx="8.5" cy="7" r="2.5" />
+      <circle cx="15.5" cy="17" r="2.5" />
     </g>
     <g v-else-if="name === 'test'">
       <path d="M10.25 3.25h3.5M17.7 7.1l1.12-1.17" />

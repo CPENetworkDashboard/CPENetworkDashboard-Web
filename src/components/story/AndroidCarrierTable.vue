@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import SiteIcon from '../SiteIcon.vue'
 import { radioCarriers as carriers } from './data'
 import { level } from './quality'
 
 defineProps<{ selected: string }>()
 
-const carrierHeaders = ['Type', 'Band', 'ARFCN', 'PCI', 'BW', 'RSRP', 'RSRQ', 'SINR', '']
+const carrierHeaders = ['Type', 'Band', 'ARFCN', 'PCI', 'BW', 'RSRP', 'RSRQ', 'SINR']
 const carrierRows = carriers.map((item) => [
   item.type,
   item.values[0],
@@ -17,7 +16,7 @@ const carrierRows = carriers.map((item) => [
 </script>
 
 <template>
-  <table class="rs-ca-table" aria-label="载波聚合">
+  <table class="rs-ca-table" aria-label="连接小区">
     <thead>
       <tr>
         <th v-for="(label, index) in carrierHeaders" :key="index" scope="col">{{ label }}</th>
@@ -36,7 +35,6 @@ const carrierRows = carriers.map((item) => [
         >
           {{ value }}
         </td>
-        <td><SiteIcon v-if="carriers[index]?.label === selected" name="check" :size="11" /></td>
       </tr>
     </tbody>
   </table>

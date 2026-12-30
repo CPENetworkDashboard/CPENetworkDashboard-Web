@@ -175,7 +175,7 @@ export const downloads: Download[] = [
     size: '16.1 MiB',
     checksum: 'd7f0a351de5809b8095e45adbb74b5dff62f95768525c7832ce1ae66db085e72',
     label: '旧版 Android 3.6.5',
-    copy: '安装后显示为「CPE网络看板」。仅供需要旧版本的用户下载。',
+    copy: '安装后显示为「CPE网络看板」。此版本为直链下载，请手动核对 SHA-256。',
   },
   {
     id: 'macos-3.5.3',

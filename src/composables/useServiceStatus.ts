@@ -1,4 +1,5 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { validStatusSummary } from '@/utils/statusSummary'
 import { API_BASE } from '@/api'
 import { observationState, serviceDefinitions, type StoredStatusSummary } from '@/utils/status'
 
@@ -48,7 +49,6 @@ export function useServiceStatus() {
     checking.value = true
     pendingDays.value = changeRange ? requestedDays : null
     if (changeRange) rangeError.value = ''
-    else error.value = ''
     const timeout = setTimeout(() => request.abort(), 15_000)
     try {
       const response = await fetch(API_BASE + '/status/summary?days=' + requestedDays, {
@@ -62,33 +62,18 @@ export function useServiceStatus() {
             ? '状态服务尚未部署，请部署新版边缘函数。'
             : '监测记录暂时无法读取，请稍后重试。'
         )
-      const data = await response.json()
-      if (
-        data.ok !== true ||
-        data.source !== 'scheduled-monitor' ||
-        data.windowDays !== requestedDays ||
-        !Array.isArray(data.daily) ||
-        !Array.isArray(data.history) ||
-        !data.totals ||
-        !data.services ||
-        (data.latest &&
-          (!Number.isFinite(Date.parse(data.latest.at)) ||
-            !Array.isArray(data.latest.services) ||
-            data.latest.services.length !== definitions.length ||
-            definitions.some(
-              (definition) =>
-                data.latest.services.filter(
-                  (item: { id: string; state: string }) =>
-                    item.id === definition.id && ['operational', 'unavailable'].includes(item.state)
-                ).length !== 1
-            )))
-      )
-        throw new Error('状态服务返回的数据格式不正确。')
-      if (!disposed && controller === request) {
-        summary.value = data
-        days.value = requestedDays
-        error.value = ''
+      const data: unknown = await response.json()
+      if (disposed || controller !== request) return
+      if (!validStatusSummary(data, requestedDays, definitions)) {
+        error.value = '状态服务返回的数据格式不正确。'
+        if (changeRange && summary.value) rangeError.value = '读取失败，仍显示已加载的记录。'
+        return
       }
+      summary.value = data
+      days.value = requestedDays
+      // A retry alone is not evidence that current health has recovered.
+      error.value = ''
+      rangeError.value = ''
     } catch (cause) {
       if (!disposed && controller === request) {
         if (changeRange && summary.value) rangeError.value = '读取失败，仍显示已加载的记录。'

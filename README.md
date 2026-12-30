@@ -43,7 +43,7 @@ ESA 静态构建产物单文件限制为 25MB。当前发布方式是：
 
 Android 仅保留 3.7.1 和 3.6.5 下载，默认推荐 3.7.1，3.6.5 作为旧版回退包。3.7.0 安装包已由 3.7.1 替代，其历史日志和下载统计保留。3.6.5 之前的 Android 安装包和下载入口已下架，历史日志和下载统计保留。macOS 和 Windows 仍为 3.5.3，Windows 默认推荐 EXE 安装版。
 
-SHA-256 见 `public/downloads/checksums.txt`。Android 3.7.1 和桌面端大文件在网页里自动分片下载并合并，用户不需要手动处理分片。
+SHA-256 见 `public/downloads/checksums.txt`。Android 3.7.1 和桌面端分片包先检查每片长度，再将合并后的同一份 Blob 按顺序计算整包 SHA-256，与 src/content.ts 中的 checksum 一致才交给浏览器保存。Worker 每次读 1 MiB；Worker 不可用时按 64 KiB 异步读取。校验失败或无法读取时不保存，可重新下载。Android 3.6.5 是浏览器直链，需要手动核对。文件散列用于核对内容，不是数字签名。
 
 ## 本地开发
 

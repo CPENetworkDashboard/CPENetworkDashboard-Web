@@ -21,6 +21,7 @@
   --panel-accent: var(--carrier-primary);
   --panel-leader: #8da5bf;
   --panel-shadow: 0 16px 40px -21px #243c5d55, 0 3px 9px -5px #243c5d1f;
+  --panel-sheen: #ffffffc2;
 }
 :root[data-theme='dark'] .hero-assembly {
   --panel-ink: #ebf1f9;
@@ -29,6 +30,7 @@
   --panel-line: #40536a;
   --panel-leader: #7794b5;
   --panel-shadow: 0 17px 31px -21px #03070cd9;
+  --panel-sheen: #d7e9ff0b;
 }
 .hero-device {
   --unfold: calc(1 - var(--assembly));
@@ -70,7 +72,13 @@
   padding: clamp(10px, 1.55cqw, 20px);
   border: 1px solid var(--panel-line);
   border-radius: clamp(9px, 2.2cqw, 15px);
-  background: var(--panel-face);
+  background:
+    linear-gradient(135deg, var(--panel-sheen), transparent 60%),
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--panel-face) 93%, var(--carrier-primary)),
+      var(--panel-face) 66%
+    );
   color: var(--panel-ink);
   box-shadow: var(--panel-shadow);
   opacity: clamp(0, var(--lift) * 1.55, 1);
@@ -114,7 +122,7 @@
 .hero-panel h3 {
   margin: 0;
   font-size: clamp(0.875rem, 2.4cqw, 1.125rem);
-  font-weight: 645;
+  font-weight: 605;
   line-height: 1.25;
   white-space: nowrap;
 }
@@ -133,7 +141,7 @@
 }
 .hero-reading b {
   font-size: clamp(1.5rem, min(6.1cqw, 10cqh), 3.25rem);
-  font-weight: 640;
+  font-weight: 605;
   line-height: 1;
   letter-spacing: 0;
 }
@@ -184,6 +192,9 @@
   margin-top: 0;
   border: none;
 }
+.hero-metrics > div:last-child {
+  text-align: end;
+}
 @container assembly (height < 360px) {
   .carrier-pair {
     margin-top: 4px;
@@ -196,7 +207,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 6px;
+  margin-top: 0.625rem;
 }
 .hero-reading-scale i {
   position: relative;
@@ -223,7 +234,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   gap: 6px;
-  margin: clamp(7px, 1.35cqh, 11px) 0 0;
+  margin: 0.4rem 0 0;
   padding-top: clamp(5px, 1.05cqh, 9px);
   border-top: 1px solid var(--panel-line);
 }
@@ -231,7 +242,7 @@
   margin: 2px 0 0;
   color: var(--panel-ink);
   font-size: clamp(0.875rem, 2.85cqw, 1.3125rem);
-  font-weight: 635;
+  font-weight: 605;
   line-height: 1.15;
   white-space: nowrap;
 }
@@ -322,7 +333,7 @@
 .film-assembly .radio-scene :is([data-quality='poor'], [data-quality='bad']) {
   --reading-color: var(--quality-poor);
 }
-.film-assembly :is(.android-card, .rs-lock-tabs, .rs-lock-result) {
+.film-assembly :is(.android-card, .rs-lock-result) {
   border: 1px solid var(--story-line);
   border-radius: var(--android-radius);
   background: var(--story-card);
@@ -580,18 +591,17 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
-.film-assembly .rs-lock > :is(header, p, .rs-roles) {
-  grid-column: 1 / -1;
+.film-assembly .rs-power .android-card-heading,
+.rs-wallpaper .android-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
 }
-.film-assembly .rs-lock > p {
-  margin: 0;
-  font-size: var(--diagram-label);
-}
-.film-assembly .rs-lock-tabs {
-  font-size: var(--diagram-label);
-}
-.film-assembly .rs-lock-tabs li {
-  padding-block: 8px;
+.film-assembly .rs-role-card p {
+  margin-top: 9px;
+  color: var(--story-muted);
 }
 .film-assembly .rs-roles span {
   padding: 9px 4px;
@@ -618,9 +628,16 @@
   gap: 5px;
   font-size: clamp(0.875rem, 2.15cqw, 1rem);
 }
-.film-assembly .rs-band-grid svg {
-  flex: none;
-  width: 0.75em;
+.film-assembly .rs-band-grid li {
+  border-radius: 999px;
+}
+.film-assembly .rs-band-grid [data-selected='true'] {
+  color: #fff;
+  background: #3071d7;
+  border-color: transparent;
+}
+.film-assembly .rs-band-grid [data-secondary='true'] {
+  background: #7c3aed;
 }
 .film-assembly .rs-lock-result {
   justify-self: start;
@@ -663,29 +680,22 @@
 }
 .film-assembly .rs-appearance {
   grid-template:
-    'theme wallpaper' auto 'dock wallpaper' auto 'style wallpaper' auto /
+    'preview style' auto 'theme style' auto 'wallpaper style' auto /
     minmax(0, 1fr) minmax(0, 1fr);
   height: auto;
   gap: var(--panel-gap);
 }
-.film-assembly .rs-appearance > :nth-child(1) {
-  grid-area: theme;
+.film-assembly .rs-appearance .material-sample {
+  grid-area: preview;
 }
-.film-assembly .rs-appearance > :nth-child(3) {
-  grid-area: dock;
+.film-assembly .rs-appearance .rs-appearance-controls {
+  grid-area: theme;
 }
 .film-assembly .rs-wallpaper {
   grid-area: wallpaper;
 }
 .film-assembly .rs-style-card {
   grid-area: style;
-}
-.film-assembly .rs-theme-mode {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 4px;
-}
-.film-assembly .rs-theme-mode > p {
-  font-size: var(--diagram-label);
 }
 .film-assembly .rs-wallpaper-preview {
   grid-template-columns: minmax(0, 1fr);
@@ -927,31 +937,36 @@
     padding: 7px 0 0;
   }
 }
-@container assembly (width < 425px) {
+@container assembly (width < 425px) or (width < 24rem) {
   /* The handset shows every CA field; the small magnifier highlights band, PCI and RSRP. */
   .film-assembly .rs-ca-table :is(th, td):is(:nth-child(5), :nth-child(7), :nth-child(8)) {
     display: none;
   }
 }
-@container assembly (width < 380px) or (width < 26rem) {
+@container assembly (width < 380px) or (width < 32rem) {
   .film-assembly .rs-lock {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 @container assembly (width < 380px) {
   .film-assembly .rs-appearance {
-    grid-template: 'theme' 'wallpaper' 'dock' 'style' / minmax(0, 1fr);
+    grid-template: 'preview' 'theme' 'wallpaper' 'style' / minmax(0, 1fr);
   }
   .film-assembly .rs-test-menu .rs-list {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@container assembly (width < 320px) {
+@container assembly (width < 320px) or (width < 23rem) {
   .film-assembly .radio-scene[data-radio-scene='links'] {
     grid-template: 'ca' auto 'power' auto 'link' auto / minmax(0, 1fr);
   }
-  .film-assembly .rs-lock-tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@container assembly (width < 15rem) {
+  .film-assembly .rs-ca-table :is(th, td):is(:nth-child(1), :nth-child(3)) {
+    display: none;
+  }
+  .film-assembly .rs-power .rs-metrics {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -961,9 +976,9 @@
     .film-assembly
     :is(
       .rs-ca,
-      .rs-lock-tabs,
+      .debug-route,
       .rs-test-menu,
-      .rs-appearance > :nth-child(1),
+      .rs-appearance-controls,
       .pm-speed-card.down,
       .sp-spectrum
     ),
@@ -975,14 +990,7 @@
   }
   .showcase-art
     .film-assembly
-    :is(
-      .rs-power,
-      .rs-lock,
-      .rs-wallpaper,
-      .rs-appearance > :nth-child(3),
-      .pm-speed-card.up,
-      .sp-hotspots
-    ),
+    :is(.rs-power, .rs-lock, .rs-wallpaper, .material-sample, .pm-speed-card.up, .sp-hotspots),
   .showcase-art .film-desktop-assembly .reel-pair {
     --land: var(--second);
     --slide: 9px;
@@ -998,7 +1006,7 @@
   }
   .showcase-art
     .film-assembly
-    :is(.android-card, .rs-lock-tabs, .rs-lock-result, .pm-speed-card, .sp-plate, .sp-session),
+    :is(.android-card, .rs-lock-result, .pm-speed-card, .sp-plate, .sp-session),
   .showcase-art
     .film-desktop-assembly
     :is(.reel-connection, .reel-pair, .reel-band-panel, .reel-ping-panel, .reel-power) {

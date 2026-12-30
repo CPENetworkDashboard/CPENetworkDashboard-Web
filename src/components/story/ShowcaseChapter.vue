@@ -53,7 +53,9 @@ const chapterLayout = computed(() => ({
         :id="'title-' + item.scene"
         class="showcase-shot-title"
       >
-        {{ item.heading }}
+        <template v-for="(part, index) in item.heading.split('Wi-Fi')" :key="index"
+          ><span v-if="index" class="wifi-label">Wi-Fi</span>{{ part }}</template
+        >
       </component>
       <p class="showcase-chapter-description">
         {{ compact && 'compactCopy' in item ? item.compactCopy : item.copy }}

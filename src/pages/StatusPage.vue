@@ -38,7 +38,8 @@ const checkedAtFormat = new Intl.DateTimeFormat('zh-CN', {
   hour12: false,
 })
 const banner = computed(() => {
-  if (error.value) return { state: 'unknown', title: '暂时无法读取服务状态' }
+  if (error.value)
+    return { state: 'unknown', title: summary.value ? '当前状态待确认' : '暂时无法读取服务状态' }
   if (!latest.value)
     return { state: 'unknown', title: checking.value ? '正在读取检查结果…' : '等待首次检查' }
   if (stale.value) return { state: 'unknown', title: '最近没有新的检查结果' }
@@ -80,7 +81,7 @@ const checkedAt = computed(() =>
 )
 const historyNote = computed(() => {
   const first = summary.value?.firstCheckedAt
-  if (summary.value?.historyIncomplete && first && daily.value.some(day => !day.expected)) {
+  if (summary.value?.historyIncomplete && first && daily.value.some((day) => !day.expected)) {
     return `现有记录从 ${checkedAtFormat.format(new Date(first))} 开始，之前的记录暂不可用。`
   }
   return '按北京时间汇总。每格代表一天。'
@@ -120,7 +121,9 @@ const stateLabel: Record<string, string> = {
       /></span>
       <div>
         <h2>{{ banner.title }}</h2>
-        <p v-if="error">{{ error }}</p>
+        <p v-if="error">
+          {{ error }}<template v-if="summary && !rangeError">仍显示已加载的记录。</template>
+        </p>
         <p v-else-if="latest">
           最近检查 <time :datetime="latest.at">{{ checkedAt }}</time
           ><template v-if="ageLabel">（{{ ageLabel }}）</template>
@@ -136,11 +139,7 @@ const stateLabel: Record<string, string> = {
         <div>
           <h2 id="status-history-title">可用性记录</h2>
           <p role="status" :data-feedback="Boolean(pendingDays || rangeError)">
-            {{
-              pendingDays
-                ? '正在读取 ' + pendingDays + ' 天的记录…'
-                : rangeError || historyNote
-            }}
+            {{ pendingDays ? '正在读取 ' + pendingDays + ' 天的记录…' : rangeError || historyNote }}
           </p>
         </div>
         <div

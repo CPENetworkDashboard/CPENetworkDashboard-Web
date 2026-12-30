@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { computed, nextTick, ref } from 'vue'
 import DownloadProgress from '@/components/DownloadProgress.vue'
 import type { Download, DownloadState } from '@/types'
 
-defineProps<{
+const props = defineProps<{
   download: Download
   buttonText: string
   copied: boolean
@@ -14,10 +15,22 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{
+  cancel: [fileId: string]
   direct: [fileId: string]
   chunked: [download: Download]
   checksum: [download: Download]
 }>()
+const primary = ref<HTMLButtonElement>()
+const cancelText = computed(() => {
+  if (props.state.status === 'downloading') return '取消下载'
+  if (props.state.status === 'verifying') return '取消校验'
+  return ''
+})
+async function cancel() {
+  emit('cancel', props.download.id)
+  await nextTick()
+  primary.value?.focus({ preventScroll: true })
+}
 </script>
 
 <template>
@@ -34,6 +47,7 @@ const emit = defineEmits<{
     </a>
     <button
       v-else
+      ref="primary"
       type="button"
       :class="compact ? undefined : 'action primary'"
       :disabled="busy"
@@ -42,6 +56,16 @@ const emit = defineEmits<{
       {{ buttonText }}
     </button>
     <button
+      v-if="cancelText"
+      type="button"
+      :class="compact ? undefined : 'action secondary'"
+      :aria-label="cancelText + '：' + download.title"
+      @click="cancel"
+    >
+      {{ cancelText }}
+    </button>
+    <button
+      v-else
       type="button"
       :class="compact ? undefined : 'action secondary'"
       @click="emit('checksum', download)"

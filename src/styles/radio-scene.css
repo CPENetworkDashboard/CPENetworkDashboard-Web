@@ -55,23 +55,6 @@
   color: var(--android-accent);
   background: var(--android-tile);
 }
-.rs-online {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  align-self: start;
-  padding: 2px 6px;
-  border-radius: 999px;
-  color: var(--android-strong);
-  background: color-mix(in srgb, var(--android-strong) 12%, transparent);
-  font-weight: 580;
-}
-.rs-online i {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: currentColor;
-}
 .rs-metrics {
   display: grid;
   flex: 1;
@@ -108,18 +91,11 @@
   color: var(--android-muted);
   font-size: 0.57em;
 }
-.rs-current-cell [data-metric='gCellID'] dd {
-  font-size: clamp(8px, min(4.1cqw, 4.5cqh), 15px);
-}
 .rs-rf,
-.rs-cell,
-.rs-connect-ca {
+.rs-cell {
   position: relative;
 }
-.rs-current-cell > div:last-child:nth-child(4) {
-  grid-column: 1 / -1;
-}
-:is(.rs-rf, .rs-cell, .rs-connect-ca)::after {
+:is(.rs-rf, .rs-cell)::after {
   position: absolute;
   inset: 0;
   border: 1px solid #9cc8ff80;
@@ -171,72 +147,6 @@
 .rs-device-stats dt {
   font-size: clamp(8px, min(3.1cqw, 3.45cqh), 12px);
 }
-.rs-neighbors > p {
-  color: var(--android-muted);
-  font-size: 0.9em;
-}
-.rs-neighbor-list {
-  display: grid;
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  flex: 1;
-  min-height: 0;
-}
-.rs-neighbor-list li {
-  display: grid;
-  align-content: center;
-  gap: 1px;
-  padding-inline: 3px;
-  border-bottom: 1px solid var(--android-outline);
-}
-.rs-neighbor-list li:last-child {
-  border-bottom-color: transparent;
-}
-.rs-neighbor-list li[data-current='true'] {
-  background: #a8c8f00f;
-}
-.rs-neighbor-list li > div {
-  display: grid;
-  grid-template-columns: 0.8fr 1.05fr 1fr 9px;
-  align-items: center;
-  gap: 3px;
-  white-space: nowrap;
-}
-.rs-neighbor-list li > div:nth-child(2) {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  color: var(--android-muted);
-}
-.rs-neighbor-list b {
-  color: var(--reading-color, var(--android-text));
-}
-.rs-neighbor-list strong {
-  color: var(--android-accent);
-  font-size: 1.23em;
-}
-.rs-overflow {
-  text-align: center;
-}
-.radio-scene[data-radio-scene='lock'] {
-  grid-template-rows: auto minmax(0, 1fr) auto 1.45em;
-}
-.rs-lock-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 2px;
-  border: 1px solid var(--android-outline);
-  border-radius: 999px;
-  background: var(--android-tile);
-  text-align: center;
-  white-space: nowrap;
-}
-.rs-lock-tabs li {
-  padding: clamp(2px, 0.95cqh, 6px) 0;
-  border-radius: inherit;
-  font-weight: 650;
-}
-.rs-lock-tabs [data-current='true'] {
-  background: #a8c8f028;
-  color: var(--android-accent);
-}
 .rs-roles,
 .rs-lock-actions {
   display: grid;
@@ -266,11 +176,6 @@
 }
 .rs-lock-actions [data-applying='true'] {
   opacity: 0.66;
-}
-.rs-lock > p {
-  margin-top: clamp(2px, 0.9cqh, 6px);
-  color: var(--android-muted);
-  font-size: 0.84em;
 }
 .rs-band-group {
   display: flex;
@@ -325,29 +230,6 @@
   height: 100%;
   gap: clamp(4px, 1.6cqh, 10px);
 }
-.rs-theme-mode {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 8px;
-}
-.rs-theme-mode h3 {
-  margin: 0;
-  font-size: 1.15em;
-  font-weight: 630;
-}
-.rs-theme-mode > span {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  white-space: nowrap;
-  color: var(--android-accent);
-}
-.rs-theme-mode > p {
-  grid-column: 1 / -1;
-  margin-top: 3px;
-  color: var(--android-muted);
-}
 .rs-wallpaper-preview {
   display: grid;
   flex: 1;
@@ -357,140 +239,6 @@
 .rs-wallpaper-preview i {
   border-radius: 7px;
   border: 1px solid var(--android-outline);
-}
-@container android-screen (max-height: 310px) {
-  .radio-scene[data-radio-scene='neighbors'] {
-    grid-template-rows: minmax(0, 1.04fr) minmax(0, 1fr);
-    gap: 4px;
-  }
-  .rs-device,
-  .rs-neighbors {
-    padding-block: 4px;
-  }
-  .rs-device-stats {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 2px 3px;
-  }
-  .rs-device-stats > div:nth-child(n) {
-    grid-column: span 3;
-    gap: 0;
-  }
-  .rs-device-stats > div:nth-child(-n + 3) {
-    grid-column: span 4;
-  }
-  .rs-device-stats > div:nth-child(n + 4):nth-child(-n + 5) {
-    grid-column: span 6;
-  }
-  .rs-device-stats dd {
-    font-size: 8px;
-    letter-spacing: -0.035em;
-  }
-  .rs-device-stats dt,
-  .rs-neighbors > p {
-    font-size: 8px;
-    line-height: 1.1;
-  }
-  :is(.rs-device, .rs-neighbors) .android-card-heading {
-    margin-bottom: 2px;
-  }
-  .rs-neighbors > p {
-    margin-bottom: 3px;
-  }
-  .rs-neighbor-list li {
-    gap: 1px;
-    font-size: clamp(7px, 4cqh, 9px);
-    line-height: 1.08;
-  }
-  .rs-neighbor-list strong {
-    font-size: 1.05em;
-  }
-}
-@container android-screen (max-height: 220px) {
-  .rs-neighbor-list li {
-    gap: 0;
-    line-height: 1.015;
-  }
-  .rs-device-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 1px;
-  }
-  .rs-device .rs-device-stats > div:nth-child(n) {
-    grid-column: span 1;
-    flex-direction: row;
-    justify-content: space-between;
-    gap: 2px;
-    padding-inline: 3px;
-  }
-  .rs-device-stats :is(dt, dd) {
-    font-size: 7.5px;
-    line-height: 1;
-  }
-  .radio-scene[data-radio-scene='connect'] {
-    gap: 3px;
-  }
-  .radio-scene[data-radio-scene='connect'] .android-card {
-    padding-block: 2px;
-  }
-  .rs-overview {
-    gap: 2px;
-    line-height: 1.2;
-  }
-  :is(.rs-current-cell, .rs-rf-readings) {
-    gap: 2px 3px;
-  }
-  :is(.rs-cell, .rs-rf) .android-card-heading {
-    margin-bottom: 1px;
-  }
-  :is(.rs-current-cell, .rs-rf-readings) > div {
-    line-height: 1.06;
-    gap: 0;
-  }
-  :is(.rs-current-cell, .rs-rf-readings) :is(dt, dd) {
-    font-size: 8px;
-    line-height: 1;
-  }
-  /* Move signal quality onto the reading when a separate gauge won't fit. */
-  .rs-rf-readings > div {
-    padding-bottom: 0;
-  }
-  .rs-rf-readings dd {
-    color: var(--reading-color);
-  }
-  .rs-rf-readings i {
-    display: none;
-  }
-}
-.rs-overview[data-menu='true'] {
-  z-index: 2;
-}
-.rs-overview {
-  position: relative;
-}
-.rs-carrier-menu {
-  position: absolute;
-  z-index: 1;
-  inset: 21px 15% auto 5%;
-  padding: 2px 5px;
-  border: 1px solid var(--android-outline);
-  border-radius: 10px;
-  background: var(--android-tile);
-  box-shadow: 0 7px 20px #06080d60;
-}
-.rs-carrier-menu li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 3px 4px;
-}
-.rs-carrier-menu li + li {
-  border-top: 1px solid var(--android-outline);
-}
-.rs-carrier-menu small {
-  display: block;
-  color: var(--android-muted);
-}
-.rs-carrier-menu svg {
-  color: var(--android-accent);
 }
 .radio-scene[data-radio-scene='links'] {
   grid-template-rows: minmax(0, 1.2fr) minmax(0, 0.64fr) minmax(0, 1fr);
@@ -551,8 +299,7 @@
   grid-auto-rows: minmax(0, 1fr);
   flex: 1;
 }
-.rs-list li,
-.rs-setting-home > div {
+.rs-list li {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -570,8 +317,7 @@
   width: min(1.4em, 17px);
   height: min(1.4em, 17px);
 }
-.rs-list li span,
-.rs-setting-home div span {
+.rs-list li span {
   margin-inline-start: auto;
   color: var(--android-muted);
 }
@@ -600,81 +346,61 @@
   background: var(--android-tile);
 }
 
-@container android-screen (max-height: 290px) {
-  .radio-scene[data-radio-scene='lock'] {
-    grid-template-rows: auto minmax(0, 1fr) auto 11px;
-    gap: 2px;
-    font-size: 8px;
-    line-height: 1.18;
-  }
-  .rs-lock {
-    padding: 4px 6px;
-  }
-  .rs-lock .android-card-heading {
-    margin-bottom: 2px;
-  }
-  .rs-lock-tabs li,
-  .rs-roles span,
-  .rs-lock-actions span {
-    padding-block: 3px;
-  }
-  .rs-lock-actions {
-    gap: 2px;
-  }
-  .rs-band-group {
-    gap: 1px;
-    margin-top: 3px;
-  }
-  .rs-band-grid {
-    gap: 1px 3px;
-  }
-  .rs-lock-result svg {
-    width: 10px;
-    height: 10px;
-  }
-}
-
 .rs-style-card > div {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.rs-style-card i {
-  width: 24px;
-  height: 13px;
-  padding: 2px;
-  border-radius: 999px;
-  background: var(--android-outline);
+.rs-style-card .style-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 7px;
 }
-.rs-style-card i::after {
-  display: block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--android-surface);
+.style-slider b {
+  font-weight: 550;
+  color: var(--android-muted);
+}
+.style-slider i {
+  position: relative;
+  height: 5px;
+  grid-column: 1/-1;
+  border-radius: 9px;
+  background: linear-gradient(
+    to right,
+    var(--android-accent) var(--fill, 100%),
+    var(--android-outline) 0
+  );
+  margin: 2px 5px 6px;
+}
+.style-slider i::after {
   content: '';
+  position: absolute;
+  left: var(--fill, 100%);
+  top: 50%;
+  width: 1em;
+  height: 1em;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 5px #0004;
 }
-
-@container android-screen (max-height: 220px) {
-  .rs-appearance {
-    gap: 3px;
-    font-size: 8.5px;
-    line-height: 1.2;
-  }
-  .rs-appearance > .android-card {
-    padding-block: 3px;
-  }
-  .rs-appearance .android-card-heading {
-    margin-bottom: 2px;
-  }
-  .rs-appearance .rs-theme-mode > p {
-    margin-top: 2px;
-  }
-  .rs-appearance .rs-wallpaper-preview svg {
-    width: 15px;
-    height: 15px;
-  }
-  .rs-appearance .rs-wallpaper-preview span {
-    padding-block: 3px;
-  }
+.rs-appearance-controls .style-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--android-tile);
+  border-radius: 14px;
+  gap: 0;
+  padding: 3px;
+  font-size: 0.86em;
+  text-align: center;
+}
+.style-modes span {
+  padding: 6px 0;
+  border-radius: 14px;
+}
+.style-modes [data-selected='true'] {
+  color: var(--android-accent);
+  font-weight: 600;
+  background: var(--android-surface);
+  box-shadow: 0 1px 4px #0001;
 }

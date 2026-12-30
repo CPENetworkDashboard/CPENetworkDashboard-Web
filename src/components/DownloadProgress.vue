@@ -8,6 +8,13 @@ const props = defineProps<{
   compact?: boolean
 }>()
 const fraction = computed(() => Math.min(100, Math.max(0, props.state.progress ?? 0)) / 100)
+const progressLabel = computed(() =>
+  props.state.status === 'verifying'
+    ? '安装包校验进度'
+    : props.state.status === 'downloading'
+      ? '安装包下载进度'
+      : undefined
+)
 </script>
 
 <template>
@@ -16,11 +23,12 @@ const fraction = computed(() => Math.min(100, Math.max(0, props.state.progress ?
     :class="[compact ? 'row-progress' : 'download-progress', `state-${state.status}`]"
   >
     <div
+      v-if="state.status !== 'cancelled'"
       class="download-track"
       :style="{ '--transfer-progress': fraction }"
-      :role="state.status === 'downloading' ? 'progressbar' : undefined"
-      :aria-label="state.status === 'downloading' ? '安装包下载进度' : undefined"
-      :aria-valuenow="state.status === 'downloading' ? Math.round(fraction * 100) : undefined"
+      :role="progressLabel ? 'progressbar' : undefined"
+      :aria-label="progressLabel"
+      :aria-valuenow="progressLabel ? Math.round(fraction * 100) : undefined"
     >
       <span aria-hidden="true"></span>
     </div>
